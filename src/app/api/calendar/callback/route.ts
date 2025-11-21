@@ -89,14 +89,14 @@ export async function GET(req: NextRequest) {
       let savedConnection;
       if (!existingConnection) {
         console.log('Creating new connection...');
-        // Create new connection (allows multiple accounts)
+        // Create new connection with placeholder email that will be updated by discover
         savedConnection = await prisma.composioConnection.create({
           data: {
             userId,
             entityId: userId,
             connectionId: googleAccount.id,
             provider: 'google',
-            email: (googleAccount as any).email || (googleAccount as any).accountName || googleAccount.id,
+            email: 'Loading...', // Placeholder that will be updated by discover
             status: 'ACTIVE',
             connectedAt: new Date()
           }
@@ -104,12 +104,13 @@ export async function GET(req: NextRequest) {
         console.log('Connection created:', savedConnection.id);
       } else {
         console.log('Updating existing connection...');
-        // Update existing connection
+        // Update existing connection but keep the email if it exists
         savedConnection = await prisma.composioConnection.update({
           where: { id: existingConnection.id },
           data: {
             status: 'ACTIVE',
-            email: (googleAccount as any).email || (googleAccount as any).accountName || googleAccount.id,
+            // Only update email if the existing one looks like a connection ID
+            ...(existingConnection.email?.startsWith('ca_') && { email: 'Loading...' }),
             connectedAt: new Date()
           }
         });
@@ -117,16 +118,29 @@ export async function GET(req: NextRequest) {
       }
 
       console.log('Triggering calendar discovery...');
-      // Trigger calendar discovery in background to get user email
-      fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/calendar/discover`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, provider: 'google', connectionId: savedConnection.id })
-      }).catch(err => console.error('Background discovery error:', err));
+      // Run calendar discovery synchronously to update email immediately
+      try {
+        const discoverResponse = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/calendar/discover`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, provider: 'google', connectionId: savedConnection.id })
+        });
+        
+        if (discoverResponse.ok) {
+          const discoverData = await discoverResponse.json();
+          console.log('Discovery completed, email:', discoverData.userEmail);
+        } else {
+          console.error('Discovery failed:', discoverResponse.status);
+        }
+      } catch (err) {
+        console.error('Discovery error:', err);
+      }
     }
 
     // Save Microsoft Teams connection if found
     if (teamsAccount) {
+      console.log('Saving Microsoft Teams account:', teamsAccount.id);
+
       // Check if this specific connection already exists
       const existingConnection = await prisma.composioConnection.findUnique({
         where: {
@@ -138,15 +152,49 @@ export async function GET(req: NextRequest) {
         }
       });
 
+      // Try to get email from Microsoft Graph API
+      let userEmail: string | null = null;
+      try {
+        const accountInfo: any = await composio.connectedAccounts.get(teamsAccount.id);
+        let accessToken = accountInfo.data?.access_token || accountInfo.params?.access_token;
+        
+        if (!accessToken || accessToken === 'REDACTED') {
+          const authHeader = accountInfo.data?.headers?.Authorization || accountInfo.params?.headers?.Authorization;
+          if (authHeader && authHeader.startsWith('Bearer ')) {
+            accessToken = authHeader.substring(7);
+          }
+        }
+        
+        if (accessToken && accessToken !== 'REDACTED') {
+          const profileResponse = await fetch(
+            'https://graph.microsoft.com/v1.0/me',
+            {
+              headers: {
+                'Authorization': `Bearer ${accessToken}`,
+                'Content-Type': 'application/json'
+              }
+            }
+          );
+
+          if (profileResponse.ok) {
+            const profileData = await profileResponse.json();
+            userEmail = profileData.mail || profileData.userPrincipalName;
+            console.log('Extracted email from Microsoft profile:', userEmail);
+          }
+        }
+      } catch (emailError) {
+        console.error('Error fetching Teams account email:', emailError);
+      }
+
       if (!existingConnection) {
-        // Create new connection (allows multiple accounts)
+        // Create new connection
         await prisma.composioConnection.create({
           data: {
             userId,
             entityId: userId,
             connectionId: teamsAccount.id,
             provider: 'microsoft',
-            email: (teamsAccount as any).email || (teamsAccount as any).accountName || teamsAccount.id,
+            email: userEmail || 'Loading...', // Use placeholder if no email
             status: 'ACTIVE',
             connectedAt: new Date()
           }
@@ -157,7 +205,9 @@ export async function GET(req: NextRequest) {
           where: { id: existingConnection.id },
           data: {
             status: 'ACTIVE',
-            email: (teamsAccount as any).email || (teamsAccount as any).accountName || teamsAccount.id,
+            // Update email if we got one, or if existing looks like connection ID
+            ...(userEmail && { email: userEmail }),
+            ...(!userEmail && existingConnection.email?.startsWith('ca_') && { email: 'Loading...' }),
             connectedAt: new Date()
           }
         });

@@ -30,12 +30,12 @@ export async function POST(req: NextRequest) {
 
     // Get account info to extract email from Composio
     console.log(`Fetching account info for connection: ${connection.connectionId}`);
-    const accountInfo = await composio.connectedAccounts.get(connection.connectionId);
+    const accountInfo: any = await composio.connectedAccounts.get(connection.connectionId);
 
     console.log('Account info:', JSON.stringify(accountInfo, null, 2));
 
     // Try to extract email from account info
-    let userEmail = null;
+    let userEmail: string | null = null;
 
     // Check various possible locations for email
     if (accountInfo.data?.profile?.email) {
@@ -44,48 +44,98 @@ export async function POST(req: NextRequest) {
       userEmail = accountInfo.data.email;
     } else if (accountInfo.email) {
       userEmail = accountInfo.email;
+    } else if (accountInfo.integrationAccountId) {
+      userEmail = accountInfo.integrationAccountId;
     }
 
     console.log('Extracted email from account:', userEmail);
 
-    // If we got email from account, update connection and return early
+    // If we got email from account, update connection
     if (userEmail && connection.id) {
       await prisma.composioConnection.update({
         where: { id: connection.id },
         data: { email: userEmail }
       });
       console.log('Updated connection with email from account info:', userEmail);
-
-      return NextResponse.json({
-        success: true,
-        userEmail: userEmail,
-        source: 'account_info'
-      });
     }
 
-    // Fallback: Try listing calendars using SDK
-    console.log('Email not found in account, trying to list calendars...');
-    const entity = composio.getEntity(connection.entityId);
-    const calendarsResponse = await entity.execute('GOOGLECALENDAR_LIST_CALENDARS', {
-      maxResults: 100,
-      showHidden: false
-    });
+    // Continue to discover calendars by calling Google Calendar API directly
+    console.log('Listing calendars using Google Calendar API...');
+    
+    // Get access token from account info - try multiple locations
+    let accessToken = accountInfo.data?.access_token || accountInfo.params?.access_token;
+    
+    // If access_token is REDACTED or not found, try to extract from Authorization header
+    if (!accessToken || accessToken === 'REDACTED') {
+      const authHeader = accountInfo.data?.headers?.Authorization || accountInfo.params?.headers?.Authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        accessToken = authHeader.substring(7); // Remove 'Bearer ' prefix
+        console.log('Extracted token from Authorization header');
+      }
+    }
+    
+    if (!accessToken || accessToken === 'REDACTED') {
+      throw new Error('No valid access token found for calendar connection');
+    }
 
-    console.log('Calendars response:', JSON.stringify(calendarsResponse, null, 2));
+    console.log('Access token length:', accessToken.length);
 
-    const calendars = calendarsResponse.data?.items || calendarsResponse.items || [];
+    // Call Google Calendar API directly
+    const calendarListResponse = await fetch(
+      'https://www.googleapis.com/calendar/v3/users/me/calendarList?maxResults=100',
+      {
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+
+    if (!calendarListResponse.ok) {
+      const errorText = await calendarListResponse.text();
+      console.error('Calendar list API error:', errorText);
+      throw new Error(`Failed to fetch calendars: ${calendarListResponse.status}`);
+    }
+
+    const calendarsData = await calendarListResponse.json();
+    console.log('Calendars response:', JSON.stringify(calendarsData, null, 2));
+
+    const calendars = calendarsData.items || [];
 
     if (!calendars || calendars.length === 0) {
       console.warn('No calendars found');
+      // If we got email from account but no calendars, still return success
+      if (userEmail) {
+        return NextResponse.json({
+          success: true,
+          calendarsFound: 0,
+          calendars: [],
+          userEmail: userEmail,
+          source: 'account_info'
+        });
+      }
       throw new Error('No calendars found');
     }
 
     // Extract user email from primary calendar
     // Google Calendar IDs are typically the user's email for their primary calendar
     const primaryCalendar = calendars.find((cal: any) => cal.primary);
-    const userEmail = primaryCalendar?.id || calendars[0]?.id || null;
+    const emailFromCalendar = primaryCalendar?.id || calendars[0]?.id || null;
+    
+    // Use the email from calendar if we don't have one yet
+    if (!userEmail && emailFromCalendar) {
+      userEmail = emailFromCalendar;
+      console.log('Discovered user email from calendar:', userEmail);
+    }
 
-    console.log('Discovered user email from calendar:', userEmail);
+    // Update connection with discovered email
+    if (userEmail && connection.id) {
+      await prisma.composioConnection.update({
+        where: { id: connection.id },
+        data: { email: userEmail }
+      });
+      console.log('Updated connection with email:', userEmail);
+    }
 
     // Update connection with discovered email
     if (userEmail && connection.id) {

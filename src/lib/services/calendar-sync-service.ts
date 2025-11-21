@@ -5,7 +5,7 @@ export class CalendarSyncService {
   /**
    * Sync a single calendar's events using incremental sync
    */
-  async syncCalendar(calendarId: string) {
+  async syncCalendar(calendarId: string): Promise<any> {
     try {
       const calendar = await prisma.composioCalendar.findUnique({
         where: { id: calendarId },
@@ -21,32 +21,55 @@ export class CalendarSyncService {
         return { skipped: true, reason: 'not_selected' };
       }
 
-      // Use incremental sync if we have a sync token
-      const params: any = {
-        calendarId: calendar.providerCalendarId,
-        maxResults: 250
-      };
-
-      if (calendar.syncToken) {
-        params.syncToken = calendar.syncToken;
-      } else {
-        // First sync - get events from now onwards
-        params.timeMin = new Date().toISOString();
+      // Get access token from connection
+      const accountInfo: any = await composio.connectedAccounts.get(calendar.connection.connectionId);
+      let accessToken = accountInfo.data?.access_token || accountInfo.params?.access_token;
+      
+      // If access_token is REDACTED, extract from Authorization header
+      if (!accessToken || accessToken === 'REDACTED') {
+        const authHeader = accountInfo.data?.headers?.Authorization || accountInfo.params?.headers?.Authorization;
+        if (authHeader && authHeader.startsWith('Bearer ')) {
+          accessToken = authHeader.substring(7);
+        }
       }
 
-      // Execute sync action via Composio
-      const result = await composio.actions.execute({
-        entityId: calendar.connection.entityId,
-        action: 'GOOGLECALENDAR_SYNC_EVENTS',
-        params
+      if (!accessToken || accessToken === 'REDACTED') {
+        throw new Error('No valid access token found for calendar sync');
+      }
+
+      // Build query parameters for Google Calendar API
+      const queryParams = new URLSearchParams({
+        maxResults: '250',
+        singleEvents: 'true',
+        orderBy: 'startTime'
       });
 
-      if (!result.successful) {
-        throw new Error(result.error || 'Failed to sync events');
+      if (calendar.syncToken) {
+        queryParams.set('syncToken', calendar.syncToken);
+      } else {
+        // First sync - get events from now onwards
+        queryParams.set('timeMin', new Date().toISOString());
       }
 
-      const events = result.data?.items || [];
-      const newSyncToken = result.data?.nextSyncToken;
+      // Call Google Calendar API directly
+      const eventsUrl = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendar.providerCalendarId)}/events?${queryParams.toString()}`;
+      
+      const eventsResponse = await fetch(eventsUrl, {
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!eventsResponse.ok) {
+        const errorText = await eventsResponse.text();
+        console.error('Google Calendar API error:', errorText);
+        throw new Error(`Failed to sync calendar events: ${eventsResponse.status}`);
+      }
+
+      const eventsData = await eventsResponse.json();
+      const events = eventsData.items || [];
+      const newSyncToken = eventsData.nextSyncToken;
 
       // Process events
       let created = 0;
