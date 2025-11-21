@@ -1,0 +1,140 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  calendarConnections CalendarConnection[]
+  composioConnections ComposioConnection[]
+  events              Event[]
+
+  @@map("users")
+}
+
+model CalendarConnection {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  provider     String   // "google" or "microsoft"
+  accessToken  String   @map("access_token")
+  refreshToken String?  @map("refresh_token")
+  expiresAt    DateTime? @map("expires_at")
+  email        String?  // Calendar account email
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events Event[]
+
+  @@unique([userId, provider, email])
+  @@map("calendar_connections")
+}
+
+model Event {
+  id                   String   @id @default(cuid())
+  userId               String   @map("user_id")
+  calendarConnectionId String   @map("calendar_connection_id")
+  externalId           String   @map("external_id") // ID from Google/Microsoft
+  title                String
+  description          String?
+  startTime            DateTime @map("start_time")
+  endTime              DateTime @map("end_time")
+  location             String?
+  attendees            Json?    // Array of attendee objects
+  status               String?  // confirmed, tentative, cancelled
+  isAllDay             Boolean  @default(false) @map("is_all_day")
+  recurrence           Json?    // Recurrence rules
+  metadata             Json?    // Additional calendar-specific data
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  calendarConnection CalendarConnection @relation(fields: [calendarConnectionId], references: [id], onDelete: Cascade)
+
+  @@unique([calendarConnectionId, externalId])
+  @@index([userId, startTime])
+  @@index([userId, endTime])
+  @@map("events")
+}
+
+// Composio Integration Models
+model ComposioConnection {
+  id           String   @id @default(cuid())
+  userId       String   @map("user_id")
+  entityId     String   @map("entity_id") // Composio entity ID (same as userId)
+  connectionId String   @map("connection_id") // Composio's connection ID
+  provider     String   @default("google")
+  email        String?
+  status       String   @default("active") // active, disconnected, error
+  connectedAt  DateTime @default(now()) @map("connected_at")
+  lastSyncAt   DateTime? @map("last_sync_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  calendars ComposioCalendar[]
+
+  @@unique([userId, provider, connectionId])
+  @@index([entityId])
+  @@map("composio_connections")
+}
+
+model ComposioCalendar {
+  id                  String   @id @default(cuid())
+  connectionId        String   @map("connection_id")
+  providerCalendarId  String   @map("provider_calendar_id") // e.g., "primary" or calendar ID
+  name                String
+  description         String?
+  color               String?
+  isPrimary           Boolean  @default(false) @map("is_primary")
+  isSelected          Boolean  @default(true) @map("is_selected") // Should we sync this calendar?
+  syncToken           String?  @map("sync_token") // For incremental sync
+  lastSyncedAt        DateTime? @map("last_synced_at")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  connection ComposioConnection     @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  events     ComposioCalendarEvent[]
+
+  @@unique([connectionId, providerCalendarId])
+  @@map("composio_calendars")
+}
+
+model ComposioCalendarEvent {
+  id              String   @id @default(cuid())
+  calendarId      String   @map("calendar_id")
+  providerEventId String   @map("provider_event_id") // Google event ID
+  title           String
+  description     String?
+  location        String?
+  startTime       DateTime @map("start_time")
+  endTime         DateTime @map("end_time")
+  isAllDay        Boolean  @default(false) @map("is_all_day")
+  timezone        String?
+  status          String   @default("confirmed") // confirmed, tentative, cancelled
+  transparency    String   @default("opaque") // opaque (busy), transparent (free)
+  attendees       Json?    // Array of attendee objects
+  lastSyncedAt    DateTime @default(now()) @map("last_synced_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  calendar ComposioCalendar @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+
+  @@unique([calendarId, providerEventId])
+  @@index([calendarId, startTime, endTime])
+  @@map("composio_calendar_events")
+}

@@ -1,0 +1,39 @@
+CAPSULE[default]{1763737129}:
+
+GIT{branch,head,dirty_count,ahead,behind}:
+ main,99ef4c5,21,0,0
+
+FILES{path,action,timestamp}:
+ ./.next/dev/server/chunks/node_modules_next_683f3098._.js.map,read,220
+ ./.next/dev/server/chunks/node_modules_1a74b088._.js.map,read,220
+ ./.next/dev/server/chunks/node_modules_1a74b088._.js,read,220
+ ./.next/dev/server/chunks/[root-of-the-server]__c7690873._.js.map,read,220
+ ./.next/dev/server/chunks/[root-of-the-server]__bf71028c._.js.map,read,220
+ ./.next/dev/server/chunks/[root-of-the-server]__bf71028c._.js,read,220
+ ./.next/dev/server/chunks/_next-internal_server_app_api_calendar_discover_route_actions_5f637b2b.js.map,read,220
+ ./.next/dev/server/chunks/_next-internal_server_app_api_calendar_connect_route_actions_8a2fc1bd.js.map,read,220
+ ./.next/dev/server/app/api/calendar/discover/route/server-reference-manifest.json,read,220
+ ./.next/dev/server/app/api/calendar/discover/route/build-manifest.json,read,220
+ ./.next/dev/server/app/api/calendar/discover/route/app-paths-manifest.json,read,220
+ ./.next/dev/server/app/api/calendar/discover/route.js.map,read,220
+ ./.next/dev/server/app/api/calendar/discover/route.js,read,220
+ ./.next/dev/server/app/api/calendar/discover/route_client-reference-manifest.js,read,220
+ ./.next/dev/server/app/api/calendar/connect/route/server-reference-manifest.json,read,220
+ ./.next/dev/server/app/api/calendar/connect/route/build-manifest.json,read,220
+ ./.next/dev/server/app/api/calendar/connect/route/app-paths-manifest.json,read,220
+ ./.next/dev/server/app/api/calendar/connect/route.js.map,read,220
+ ./.next/dev/server/app/api/calendar/connect/route.js,read,220
+ ./.next/dev/server/app/api/calendar/connect/route_client-reference-manifest.js,read,220
+
+TASK{status,content}:
+
+TOOLS{name,description,type}:
+ find-circular,Find circular dependency cycles in the codebase,bash
+ find-dead-code,Find potentially unused files (not imported by anyone),bash
+ impact-analysis,Analyze the impact of modifying a file - shows how many file,bash
+ progressive-reader,Read large files efficiently using semantic chunking with tr,bash
+ query-deps,Query dependencies for a specific file - shows what it impor,bash
+
+META{messages,duration_seconds,updated_at}:
+ 3,728,1763737129
+

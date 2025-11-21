@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: calendar-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: calendar_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change_me_in_production}
+      POSTGRES_DB: all_in_one_calendar
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U calendar_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Next.js Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: calendar-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Application
+      SINGLE_USER_MODE: "true"
+      NODE_ENV: production
+      NEXT_PUBLIC_APP_URL: ${APP_URL:-http://localhost:3000}
+
+      # Database
+      DATABASE_URL: postgresql://calendar_user:${DB_PASSWORD:-change_me_in_production}@postgres:5432/all_in_one_calendar?schema=public
+
+      # Auth
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-generate_a_random_secret_here}
+      NEXTAUTH_URL: ${APP_URL:-http://localhost:3000}
+
+      # Google Calendar (optional - configure when ready)
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+
+      # Microsoft Graph (optional - configure when ready)
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      MICROSOFT_TENANT_ID: ${MICROSOFT_TENANT_ID:-}
+    ports:
+      - "3000:3000"
+    volumes:
+      # Optional: Mount for persistent uploads/files
+      - app_data:/app/data
+
+volumes:
+  postgres_data:
+    driver: local
+  app_data:
+    driver: local
