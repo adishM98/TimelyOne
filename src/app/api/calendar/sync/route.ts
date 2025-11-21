@@ -4,7 +4,46 @@ import { prisma } from '@/lib/prisma';
 
 export async function POST(req: NextRequest) {
   try {
-    const { userId, calendarId } = await req.json();
+    const { userId, calendarId, forceFullSync } = await req.json();
+
+    // If forceFullSync is true, clear sync tokens and all events
+    if (forceFullSync && userId) {
+      console.log('Force full sync requested - clearing sync tokens and events');
+      
+      // Clear all sync tokens for user's calendars
+      await prisma.composioCalendar.updateMany({
+        where: {
+          connection: {
+            userId
+          }
+        },
+        data: {
+          syncToken: null
+        }
+      });
+
+      // Delete all events for user's calendars
+      const userCalendars = await prisma.composioCalendar.findMany({
+        where: {
+          connection: {
+            userId
+          }
+        },
+        select: { id: true }
+      });
+
+      const calendarIds = userCalendars.map(cal => cal.id);
+      
+      await prisma.composioCalendarEvent.deleteMany({
+        where: {
+          calendarId: {
+            in: calendarIds
+          }
+        }
+      });
+
+      console.log('Cleared sync tokens and deleted all events');
+    }
 
     // If calendarId provided, sync single calendar
     if (calendarId) {

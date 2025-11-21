@@ -156,21 +156,25 @@ export default function ConnectionsPage() {
     }
   }
 
-  async function handleSync(connectionId?: string) {
+  async function handleSync(connectionId?: string, forceFullSync: boolean = false) {
     if (!userId) return
+
+    if (forceFullSync && !confirm('Force full sync will delete all local events and re-download everything from Google Calendar. Continue?')) {
+      return
+    }
 
     try {
       setSyncing(true)
       const res = await fetch('/api/calendar/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId })
+        body: JSON.stringify({ userId, forceFullSync })
       })
 
       const data = await res.json()
 
       if (data.success) {
-        alert(`Synced ${data.totalCreated} new events, ${data.totalUpdated} updated`)
+        alert(`Synced ${data.totalCreated} new events, ${data.totalUpdated} updated${forceFullSync ? ' (Full sync completed)' : ''}`)
         fetchConnections()
       } else {
         alert(data.error || 'Sync failed')
@@ -276,24 +280,34 @@ export default function ConnectionsPage() {
                       {connections.length} account{connections.length !== 1 ? 's' : ''} connected
                     </CardDescription>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleSync()}
-                    disabled={syncing}
-                  >
-                    {syncing ? (
-                      <>
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Syncing...
-                      </>
-                    ) : (
-                      <>
-                        <RefreshCw className="h-4 w-4 mr-2" />
-                        Sync All
-                      </>
-                    )}
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleSync(undefined, false)}
+                      disabled={syncing}
+                    >
+                      {syncing ? (
+                        <>
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          Syncing...
+                        </>
+                      ) : (
+                        <>
+                          <RefreshCw className="h-4 w-4 mr-2" />
+                          Sync All
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleSync(undefined, true)}
+                      disabled={syncing}
+                    >
+                      Force Full Sync
+                    </Button>
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">

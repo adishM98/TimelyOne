@@ -39,16 +39,20 @@ export class CalendarSyncService {
 
       // Build query parameters for Google Calendar API
       const queryParams = new URLSearchParams({
-        maxResults: '250',
-        singleEvents: 'true',
-        orderBy: 'startTime'
+        maxResults: '250'
       });
 
       if (calendar.syncToken) {
+        // Incremental sync using sync token
+        // Note: Cannot use singleEvents or orderBy with syncToken
         queryParams.set('syncToken', calendar.syncToken);
       } else {
-        // First sync - get events from now onwards
-        queryParams.set('timeMin', new Date().toISOString());
+        // Full sync - get events from 30 days ago to future
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        queryParams.set('timeMin', thirtyDaysAgo.toISOString());
+        queryParams.set('singleEvents', 'true');
+        queryParams.set('orderBy', 'startTime');
       }
 
       // Call Google Calendar API directly
@@ -64,6 +68,12 @@ export class CalendarSyncService {
       if (!eventsResponse.ok) {
         const errorText = await eventsResponse.text();
         console.error('Google Calendar API error:', errorText);
+        
+        // Handle invalid sync token (410 Gone)
+        if (eventsResponse.status === 410) {
+          throw new Error('sync token invalid - 410');
+        }
+        
         throw new Error(`Failed to sync calendar events: ${eventsResponse.status}`);
       }
 
@@ -77,8 +87,9 @@ export class CalendarSyncService {
       let deleted = 0;
 
       for (const event of events) {
-        // Handle deleted events
+        // Handle deleted/cancelled events
         if (event.status === 'cancelled') {
+          console.log(`Deleting cancelled event: ${event.id} (${event.summary || 'No title'})`);
           const deletedCount = await prisma.composioCalendarEvent.deleteMany({
             where: {
               calendarId: calendar.id,
@@ -86,6 +97,7 @@ export class CalendarSyncService {
             }
           });
           deleted += deletedCount.count;
+          console.log(`Deleted ${deletedCount.count} event(s) from database`);
           continue;
         }
 
@@ -94,18 +106,33 @@ export class CalendarSyncService {
           continue;
         }
 
-        // Parse start and end times
-        const startTime = event.start.dateTime
-          ? new Date(event.start.dateTime)
-          : new Date(event.start.date);
-
-        const endTime = event.end?.dateTime
-          ? new Date(event.end.dateTime)
-          : event.end?.date
-            ? new Date(event.end.date)
-            : new Date(startTime.getTime() + 3600000); // Default 1 hour
-
         const isAllDay = !event.start.dateTime;
+
+        // Parse start and end times
+        // For all-day events, we need to handle the date carefully to avoid timezone shifts
+        let startTime: Date;
+        let endTime: Date;
+
+        if (isAllDay) {
+          // For all-day events, parse as local date at midnight
+          // e.g., "2025-11-28" should be Nov 28 at 00:00 local time, not UTC
+          const [startYear, startMonth, startDay] = event.start.date.split('-').map(Number);
+          startTime = new Date(startYear, startMonth - 1, startDay, 0, 0, 0);
+
+          if (event.end?.date) {
+            const [endYear, endMonth, endDay] = event.end.date.split('-').map(Number);
+            endTime = new Date(endYear, endMonth - 1, endDay, 0, 0, 0);
+          } else {
+            // Default: same day end
+            endTime = new Date(startYear, startMonth - 1, startDay, 23, 59, 59);
+          }
+        } else {
+          // For timed events, use the dateTime which includes timezone info
+          startTime = new Date(event.start.dateTime);
+          endTime = event.end?.dateTime
+            ? new Date(event.end.dateTime)
+            : new Date(startTime.getTime() + 3600000); // Default 1 hour
+        }
 
         // Upsert event
         const existingEvent = await prisma.composioCalendarEvent.findUnique({
