@@ -79,19 +79,37 @@ export async function PATCH(
       updateData.attendees = attendees.map((email: string) => ({ email }));
     }
 
-    // Update event via Composio
-    const result = await composio.actions.execute({
-      entityId: event.calendar.connection.entityId,
-      action: 'GOOGLECALENDAR_PATCH_EVENT',
-      params: {
-        calendarId: event.calendar.providerCalendarId,
-        eventId: event.providerEventId,
-        ...updateData
+    // Get access token
+    const accountInfo: any = await composio.connectedAccounts.get(event.calendar.connection.connectionId);
+    let accessToken = accountInfo.data?.access_token || accountInfo.params?.access_token;
+    
+    if (!accessToken || accessToken === 'REDACTED') {
+      const authHeader = accountInfo.data?.headers?.Authorization || accountInfo.params?.headers?.Authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        accessToken = authHeader.substring(7);
       }
+    }
+
+    if (!accessToken || accessToken === 'REDACTED') {
+      throw new Error('No valid access token found');
+    }
+
+    // Update event via Google Calendar API
+    const updateUrl = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(event.calendar.providerCalendarId)}/events/${encodeURIComponent(event.providerEventId)}`;
+    
+    const updateResponse = await fetch(updateUrl, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(updateData)
     });
 
-    if (!result.successful) {
-      throw new Error(result.error || 'Failed to update event');
+    if (!updateResponse.ok) {
+      const errorText = await updateResponse.text();
+      console.error('Event update error:', errorText);
+      throw new Error(`Failed to update event: ${updateResponse.status}`);
     }
 
     // Update event in database
@@ -178,18 +196,36 @@ export async function DELETE(
       }, { status: 403 });
     }
 
-    // Delete event via Composio
-    const result = await composio.actions.execute({
-      entityId: event.calendar.connection.entityId,
-      action: 'GOOGLECALENDAR_DELETE_EVENT',
-      params: {
-        calendarId: event.calendar.providerCalendarId,
-        eventId: event.providerEventId
+    // Get access token
+    const accountInfo: any = await composio.connectedAccounts.get(event.calendar.connection.connectionId);
+    let accessToken = accountInfo.data?.access_token || accountInfo.params?.access_token;
+    
+    if (!accessToken || accessToken === 'REDACTED') {
+      const authHeader = accountInfo.data?.headers?.Authorization || accountInfo.params?.headers?.Authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        accessToken = authHeader.substring(7);
+      }
+    }
+
+    if (!accessToken || accessToken === 'REDACTED') {
+      throw new Error('No valid access token found');
+    }
+
+    // Delete event via Google Calendar API
+    const deleteUrl = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(event.calendar.providerCalendarId)}/events/${encodeURIComponent(event.providerEventId)}`;
+    
+    const deleteResponse = await fetch(deleteUrl, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
       }
     });
 
-    if (!result.successful) {
-      throw new Error(result.error || 'Failed to delete event');
+    if (!deleteResponse.ok && deleteResponse.status !== 204 && deleteResponse.status !== 410) {
+      const errorText = await deleteResponse.text();
+      console.error('Event delete error:', errorText);
+      throw new Error(`Failed to delete event: ${deleteResponse.status}`);
     }
 
     // Delete event from database

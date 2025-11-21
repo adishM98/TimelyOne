@@ -46,9 +46,23 @@ export async function POST(req: NextRequest) {
       }, { status: 403 });
     }
 
-    // Prepare event data
+    // Get access token
+    const accountInfo: any = await composio.connectedAccounts.get(calendar.connection.connectionId);
+    let accessToken = accountInfo.data?.access_token || accountInfo.params?.access_token;
+    
+    if (!accessToken || accessToken === 'REDACTED') {
+      const authHeader = accountInfo.data?.headers?.Authorization || accountInfo.params?.headers?.Authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        accessToken = authHeader.substring(7);
+      }
+    }
+
+    if (!accessToken || accessToken === 'REDACTED') {
+      throw new Error('No valid access token found');
+    }
+
+    // Prepare event data for Google Calendar API
     const eventData: any = {
-      calendarId: calendar.providerCalendarId,
       summary: title,
       description,
       location,
@@ -64,18 +78,25 @@ export async function POST(req: NextRequest) {
       eventData.attendees = attendees.map((email: string) => ({ email }));
     }
 
-    // Create event via Composio
-    const result = await composio.actions.execute({
-      entityId: calendar.connection.entityId,
-      action: 'GOOGLECALENDAR_CREATE_EVENT',
-      params: eventData
+    // Create event via Google Calendar API
+    const createUrl = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendar.providerCalendarId)}/events`;
+    
+    const createResponse = await fetch(createUrl, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(eventData)
     });
 
-    if (!result.successful || !result.data) {
-      throw new Error(result.error || 'Failed to create event');
+    if (!createResponse.ok) {
+      const errorText = await createResponse.text();
+      console.error('Event creation error:', errorText);
+      throw new Error(`Failed to create event: ${createResponse.status}`);
     }
 
-    const createdEvent = result.data;
+    const createdEvent = await createResponse.json();
 
     // Store event in database
     const dbEvent = await prisma.composioCalendarEvent.create({
