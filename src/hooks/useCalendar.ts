@@ -81,66 +81,67 @@ export function useCalendar() {
     fetchCalendars()
   }, [userId])
 
-  // Fetch events when date range or user changes
-  useEffect(() => {
+  // Fetch events function (can be called manually)
+  const fetchEvents = useCallback(async () => {
     if (!userId) return
 
-    async function fetchEvents() {
-      try {
-        setIsLoadingEvents(true)
+    try {
+      setIsLoadingEvents(true)
 
-        // Calculate date range based on view
-        let startDate: Date
-        let endDate: Date
+      // Calculate date range based on view
+      let startDate: Date
+      let endDate: Date
 
-        if (view === "day") {
-          startDate = startOfDay(currentDate)
-          endDate = endOfDay(currentDate)
-        } else if (view === "week") {
-          const weekDays = getWeekDays(currentDate)
-          startDate = startOfDay(weekDays[0])
-          endDate = endOfDay(weekDays[weekDays.length - 1])
-        } else {
-          // month - fetch a wider range
-          startDate = startOfDay(addDays(startOfMonth(currentDate), -7))
-          endDate = endOfDay(addDays(startOfMonth(addMonths(currentDate, 1)), 7))
-        }
-
-        const params = new URLSearchParams({
-          userId,
-          startDate: startDate.toISOString(),
-          endDate: endDate.toISOString()
-        })
-
-        const res = await fetch(`/api/calendar/events?${params}`)
-        const data = await res.json()
-
-        if (data.success && data.events) {
-          // Transform API events to CalendarEvent format
-          const transformedEvents: CalendarEvent[] = data.events.map((evt: any) => ({
-            id: evt.id,
-            calendarId: evt.calendar.id,
-            title: evt.title,
-            description: evt.description,
-            startTime: new Date(evt.startTime),
-            endTime: new Date(evt.endTime),
-            isAllDay: evt.isAllDay,
-            location: evt.location,
-            attendees: evt.attendees || [],
-            color: evt.calendar.color
-          }))
-
-          setEvents(transformedEvents)
-        }
-      } catch (error) {
-        console.error('Failed to fetch events:', error)
-      } finally {
-        setIsLoadingEvents(false)
+      if (view === "day") {
+        startDate = startOfDay(currentDate)
+        endDate = endOfDay(currentDate)
+      } else if (view === "week") {
+        const weekDays = getWeekDays(currentDate)
+        startDate = startOfDay(weekDays[0])
+        endDate = endOfDay(weekDays[weekDays.length - 1])
+      } else {
+        // month - fetch a wider range
+        startDate = startOfDay(addDays(startOfMonth(currentDate), -7))
+        endDate = endOfDay(addDays(startOfMonth(addMonths(currentDate, 1)), 7))
       }
-    }
 
-    fetchEvents()
+      const params = new URLSearchParams({
+        userId,
+        startDate: startDate.toISOString(),
+        endDate: endDate.toISOString()
+      })
+
+      const res = await fetch(`/api/calendar/events?${params}`)
+      const data = await res.json()
+
+      if (data.success && data.events) {
+        // Transform API events to CalendarEvent format
+        const transformedEvents: CalendarEvent[] = data.events.map((evt: any) => ({
+          id: evt.id,
+          calendarId: evt.calendar.id,
+          title: evt.title,
+          description: evt.description,
+          startTime: new Date(evt.startTime),
+          endTime: new Date(evt.endTime),
+          isAllDay: evt.isAllDay,
+          location: evt.location,
+          attendees: evt.attendees || [],
+          color: evt.calendar.color
+        }))
+
+        setEvents(transformedEvents)
+      }
+    } catch (error) {
+      console.error('Failed to fetch events:', error)
+    } finally {
+      setIsLoadingEvents(false)
+    }
   }, [userId, currentDate, view])
+
+  // Fetch events when date range or user changes
+  useEffect(() => {
+    fetchEvents()
+  }, [fetchEvents])
 
   // Navigation
   const goToNext = useCallback(() => {
@@ -384,6 +385,7 @@ export function useCalendar() {
     deleteEvent,
     openEventModal,
     closeEventModal,
+    refreshEvents: fetchEvents,
 
     // Calendar operations
     toggleCalendarVisibility,

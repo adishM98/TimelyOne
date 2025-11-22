@@ -13,8 +13,8 @@ import type { ConnectedCalendar } from "@/types/calendar"
 interface CalendarSidebarProps {
   connectedCalendars: ConnectedCalendar[]
   onToggleCalendar: (calendarId: string) => void
-  onAddCalendar: () => void
   onRefreshCalendars: () => void
+  onNewMeeting: () => void
   isCollapsed: boolean
   onToggleCollapse: () => void
   isSyncing: boolean
@@ -23,8 +23,8 @@ interface CalendarSidebarProps {
 export function CalendarSidebar({
   connectedCalendars,
   onToggleCalendar,
-  onAddCalendar,
   onRefreshCalendars,
+  onNewMeeting,
   isCollapsed,
   onToggleCollapse,
   isSyncing,
@@ -134,16 +134,6 @@ export function CalendarSidebar({
 
         <Separator />
 
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onAddCalendar}
-          className="h-8 w-8"
-          title="Add Calendar"
-        >
-          <Plus className="h-4 w-4" />
-        </Button>
-
         {syncingCalendars.length > 0 && (
           <Button
             variant="ghost"
@@ -189,16 +179,14 @@ export function CalendarSidebar({
         </div>
 
         <div className="space-y-2">
-          {syncingCalendars.length === 0 && (
-            <Button
-              onClick={onAddCalendar}
-              className="w-full"
-              size="sm"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Add Calendar
-            </Button>
-          )}
+          <Button
+            onClick={onNewMeeting}
+            className="w-full"
+            size="sm"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Create
+          </Button>
 
           {syncingCalendars.length > 0 && (
             <Button

@@ -68,14 +68,16 @@ export function WeekView({
     <div className="flex flex-col h-full overflow-hidden bg-background">
       {/* Day headers */}
       <div className="grid grid-cols-[60px_repeat(7,1fr)] border-b bg-muted/30 sticky top-0 z-20">
-        <div className="border-r" /> {/* Time column spacer */}
+        <div className="border-r border-border/50" /> {/* Time column spacer */}
         {weekDays.map((day) => {
           const isToday = isSameDay(day, today)
+          const dayOfWeek = day.getDay()
+          const isWeekend = dayOfWeek === 0 || dayOfWeek === 6
           return (
             <div
               key={day.toString()}
-              className={`p-3 text-center border-r ${
-                isToday ? "bg-primary/10" : ""
+              className={`p-3 text-center border-r border-border/50 ${
+                isToday ? "bg-primary/10" : isWeekend ? "bg-muted/40" : ""
               }`}
             >
               <div className="text-xs font-medium text-muted-foreground uppercase">
@@ -105,11 +107,11 @@ export function WeekView({
       <div className="flex-1 overflow-auto">
         <div className="grid grid-cols-[60px_repeat(7,1fr)] relative" style={{ height: GRID_HEIGHT }}>
           {/* Time labels column */}
-          <div className="border-r bg-muted/20">
+          <div className="border-r border-border/50 bg-muted/20 sticky left-0 z-10">
             {HOURS.map((hour) => (
               <div
                 key={hour}
-                className="h-[60px] border-b px-2 text-right"
+                className="h-[60px] border-b border-border/50 px-2 text-right"
               >
                 <span className="text-xs text-muted-foreground">
                   {hour === 0 ? "12 AM" : hour < 12 ? `${hour} AM` : hour === 12 ? "12 PM" : `${hour - 12} PM`}
@@ -123,11 +125,15 @@ export function WeekView({
             const dayEvents = getEventsForDay(events, day)
             const timedEvents = getTimedEvents(dayEvents)
             const isToday = isSameDay(day, today)
+            const dayOfWeek = day.getDay()
+            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6
 
             return (
               <div
                 key={day.toString()}
-                className={`relative border-r ${isToday ? "bg-primary/5" : ""}`}
+                className={`relative border-r border-border/50 ${
+                  isToday ? "bg-primary/5" : isWeekend ? "bg-muted/20" : ""
+                }`}
               >
                 {/* Hour slots */}
                 {HOURS.map((hour) =>
@@ -141,7 +147,7 @@ export function WeekView({
                   ) : (
                     <div
                       key={hour}
-                      className="h-[60px] border-b hover:bg-accent/50 cursor-pointer transition-colors"
+                      className="h-[60px] border-b border-border/50 hover:bg-accent/50 cursor-pointer transition-colors"
                       onClick={() => handleSlotClick(day, hour)}
                     />
                   )
@@ -149,7 +155,7 @@ export function WeekView({
 
                 {/* Events overlay */}
                 <div className="absolute inset-0 pointer-events-none">
-                  <div className="relative h-full pointer-events-auto">
+                  <div className="relative h-full">
                     {timedEvents.map((event) => {
                       const { top, height } = calculateEventPosition(
                         event,

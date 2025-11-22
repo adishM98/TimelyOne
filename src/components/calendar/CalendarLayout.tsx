@@ -35,6 +35,7 @@ export function CalendarLayout() {
     openEventModal,
     closeEventModal,
     toggleCalendarVisibility,
+    refreshEvents,
   } = useCalendar()
 
   const [clickedDate, setClickedDate] = useState<Date | undefined>()
@@ -82,10 +83,6 @@ export function CalendarLayout() {
     openEventModal()
   }
 
-  const handleAddCalendar = () => {
-    router.push('/connections')
-  }
-
   const toggleSidebarCollapse = () => {
     setIsSidebarCollapsed(prev => {
       const newValue = !prev
@@ -110,8 +107,9 @@ export function CalendarLayout() {
       const data = await res.json()
 
       if (data.success) {
-        // Events will be automatically refreshed by useCalendar hook
         console.log(`Synced ${data.totalCreated} new events, ${data.totalUpdated} updated`)
+        // Refresh events to reflect changes from sync (including deletions)
+        await refreshEvents()
       } else {
         console.error('Sync failed:', data.error)
       }
@@ -151,7 +149,6 @@ export function CalendarLayout() {
           onPrevious={goToPrev}
           onNext={goToNext}
           onToday={goToToday}
-          onNewMeeting={handleNewMeeting}
         />
 
         <div className="flex flex-1 overflow-hidden">
@@ -160,8 +157,8 @@ export function CalendarLayout() {
             <CalendarSidebar
               connectedCalendars={connectedCalendars}
               onToggleCalendar={toggleCalendarVisibility}
-              onAddCalendar={handleAddCalendar}
               onRefreshCalendars={handleRefreshCalendars}
+              onNewMeeting={handleNewMeeting}
               isCollapsed={isSidebarCollapsed}
               onToggleCollapse={toggleSidebarCollapse}
               isSyncing={isSyncing}
@@ -206,11 +203,13 @@ export function CalendarLayout() {
         onDelete={selectedEvent ? deleteEvent : undefined}
         event={selectedEvent}
         initialDate={clickedDate}
-        connectedCalendars={connectedCalendars.map(cal => ({
-          id: cal.id,
-          name: cal.name,
-          color: cal.color,
-        }))}
+        connectedCalendars={connectedCalendars
+          .filter(cal => cal.isVisible)
+          .map(cal => ({
+            id: cal.id,
+            name: cal.name,
+            color: cal.color,
+          }))}
       />
       </div>
     </CalendarDndProvider>

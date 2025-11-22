@@ -32,6 +32,7 @@ export function DayView({
   const timedEvents = getTimedEvents(dayEvents)
   const today = new Date()
   const isToday = isSameDay(currentDate, today)
+  const currentHour = isToday ? new Date().getHours() : null
 
   // Detect conflicts for all events
   const eventConflicts = useMemo(() => {
@@ -92,13 +93,17 @@ export function DayView({
       <div className="flex-1 overflow-auto">
         <div className="grid grid-cols-[80px_1fr] relative" style={{ height: GRID_HEIGHT }}>
           {/* Time labels column */}
-          <div className="border-r bg-muted/20">
+          <div className="border-r border-border/50 bg-muted/20 sticky left-0 z-10">
             {HOURS.map((hour) => (
               <div
                 key={hour}
-                className="h-[60px] border-b px-3 text-right"
+                className={`h-[60px] border-b border-border/50 px-3 text-right ${
+                  currentHour === hour ? "bg-primary/10 border-l-2 border-l-primary" : ""
+                }`}
               >
-                <span className="text-sm text-muted-foreground font-medium">
+                <span className={`text-sm font-medium ${
+                  currentHour === hour ? "text-primary" : "text-muted-foreground"
+                }`}>
                   {hour === 0 ? "12 AM" : hour < 12 ? `${hour} AM` : hour === 12 ? "12 PM" : `${hour - 12} PM`}
                 </span>
               </div>
@@ -119,7 +124,9 @@ export function DayView({
               ) : (
                 <div
                   key={hour}
-                  className="h-[60px] border-b hover:bg-accent/50 cursor-pointer transition-colors"
+                  className={`h-[60px] border-b border-border/50 hover:bg-accent/50 cursor-pointer transition-colors ${
+                    currentHour === hour ? "bg-primary/5 border-l-2 border-l-primary" : ""
+                  }`}
                   onClick={() => handleSlotClick(hour)}
                 />
               )
@@ -140,7 +147,7 @@ export function DayView({
 
             {/* Events overlay */}
             <div className="absolute inset-0 pointer-events-none px-2">
-              <div className="relative h-full pointer-events-auto">
+              <div className="relative h-full">
                 {timedEvents.map((event, index) => {
                   const { top, height } = calculateEventPosition(
                     event,

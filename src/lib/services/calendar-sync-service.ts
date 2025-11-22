@@ -46,6 +46,7 @@ export class CalendarSyncService {
         // Incremental sync using sync token
         // Note: Cannot use singleEvents or orderBy with syncToken
         queryParams.set('syncToken', calendar.syncToken);
+        queryParams.set('showDeleted', 'true');
       } else {
         // Full sync - get events from 30 days ago to future
         const thirtyDaysAgo = new Date();
@@ -53,6 +54,7 @@ export class CalendarSyncService {
         queryParams.set('timeMin', thirtyDaysAgo.toISOString());
         queryParams.set('singleEvents', 'true');
         queryParams.set('orderBy', 'startTime');
+        queryParams.set('showDeleted', 'true');
       }
 
       // Call Google Calendar API directly
