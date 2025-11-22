@@ -2,7 +2,7 @@
 
 import { format } from "date-fns"
 import { Card } from "@/components/ui/card"
-import { AlertCircle } from "lucide-react"
+import { AlertCircle, Video } from "lucide-react"
 import type { CalendarEvent } from "@/types/calendar"
 import { CALENDAR_COLORS } from "@/lib/calendar-utils"
 
@@ -34,7 +34,12 @@ export function EventCard({ event, style, onClick, isDragging, hasConflict }: Ev
       onClick={onClick}
     >
       <div className="flex items-start justify-between gap-1">
-        <div className="text-sm font-semibold truncate leading-tight">{event.title}</div>
+        <div className="flex items-center gap-1 flex-1 min-w-0">
+          <span className="text-sm font-semibold truncate leading-tight">{event.title}</span>
+          {event.meetLink && (
+            <Video className="h-3 w-3 text-blue-500 flex-shrink-0" title="Has Google Meet link" />
+          )}
+        </div>
         {hasConflict && (
           <AlertCircle className="h-3 w-3 text-red-600 flex-shrink-0 mt-0.5" />
         )}

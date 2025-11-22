@@ -121,6 +121,8 @@ model ComposioCalendarEvent {
   title           String
   description     String?
   location        String?
+  meetLink        String?  @map("meet_link") // Google Meet URL
+  conferenceData  Json?    @map("conference_data") // Full conference object from Google Calendar
   startTime       DateTime @map("start_time")
   endTime         DateTime @map("end_time")
   isAllDay        Boolean  @default(false) @map("is_all_day")

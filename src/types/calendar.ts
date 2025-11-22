@@ -7,11 +7,24 @@ export interface CalendarEvent {
   endTime: Date
   description?: string
   location?: string
+  meetLink?: string  // Google Meet URL
+  conferenceData?: {  // Conference details from Google Calendar
+    type: 'hangoutsMeet'
+    url: string
+    meetingCode?: string
+    entryPoints?: Array<{
+      entryPointType: string
+      uri: string
+      label?: string
+    }>
+  }
+  attendees?: Array<string | { email: string; name?: string }>
   calendarId: string
   calendarName?: string
   calendarColor?: string
   status?: "confirmed" | "tentative" | "cancelled"
   isAllDay?: boolean
+  addGoogleMeet?: boolean  // Flag for creating Google Meet (UI only)
 }
 
 export interface TimeSlot {

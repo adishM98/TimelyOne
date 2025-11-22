@@ -134,6 +134,16 @@ export function CalendarSidebar({
 
         <Separator />
 
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onNewMeeting}
+          className="h-8 w-8"
+          title="Create Event"
+        >
+          <Plus className="h-4 w-4" />
+        </Button>
+
         {syncingCalendars.length > 0 && (
           <Button
             variant="ghost"

@@ -136,6 +136,10 @@ export class CalendarSyncService {
             : new Date(startTime.getTime() + 3600000); // Default 1 hour
         }
 
+        // Extract meet link and conference data if available
+        const meetLink = event.hangoutLink || null;
+        const conferenceData = event.conferenceData || null;
+
         // Upsert event
         const existingEvent = await prisma.composioCalendarEvent.findUnique({
           where: {
@@ -159,6 +163,8 @@ export class CalendarSyncService {
             title: event.summary || '(No title)',
             description: event.description,
             location: event.location,
+            meetLink,
+            conferenceData,
             startTime,
             endTime,
             isAllDay,
@@ -172,6 +178,8 @@ export class CalendarSyncService {
             title: event.summary || '(No title)',
             description: event.description,
             location: event.location,
+            meetLink,
+            conferenceData,
             startTime,
             endTime,
             isAllDay,

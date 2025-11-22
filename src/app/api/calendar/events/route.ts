@@ -30,7 +30,8 @@ export async function POST(req: NextRequest) {
       endTime,
       isAllDay = false,
       timezone,
-      attendees = []
+      attendees = [],
+      addGoogleMeet = false
     } = body;
 
     // Validate required fields
@@ -90,8 +91,18 @@ export async function POST(req: NextRequest) {
       eventData.attendees = attendees.map((email: string) => ({ email }));
     }
 
+    // Add Google Meet conference if requested
+    if (addGoogleMeet) {
+      eventData.conferenceData = {
+        createRequest: {
+          requestId: crypto.randomUUID(), // Unique ID per request
+          conferenceSolutionKey: { type: "hangoutsMeet" }
+        }
+      };
+    }
+
     // Create event via Google Calendar API
-    const createUrl = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendar.providerCalendarId)}/events`;
+    const createUrl = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendar.providerCalendarId)}/events${addGoogleMeet ? '?conferenceDataVersion=1' : ''}`;
     
     const createResponse = await fetch(createUrl, {
       method: 'POST',
@@ -110,6 +121,16 @@ export async function POST(req: NextRequest) {
 
     const createdEvent = await createResponse.json();
 
+    // Extract meet link if conference was created
+    const meetLink = createdEvent.hangoutLink || null;
+    const conferenceData = createdEvent.conferenceData || null;
+
+    // If meet link was created, optionally append to location
+    let finalLocation = location;
+    if (meetLink && addGoogleMeet) {
+      finalLocation = location ? `${location}\n\nJoin: ${meetLink}` : meetLink;
+    }
+
     // Store event in database
     const dbEvent = await prisma.composioCalendarEvent.create({
       data: {
@@ -117,7 +138,9 @@ export async function POST(req: NextRequest) {
         providerEventId: createdEvent.id,
         title,
         description,
-        location,
+        location: finalLocation,
+        meetLink,
+        conferenceData,
         startTime: new Date(startTime),
         endTime: new Date(endTime),
         isAllDay,
@@ -131,7 +154,11 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      event: dbEvent
+      event: {
+        ...dbEvent,
+        meetLink: dbEvent.meetLink,
+        conferenceData: dbEvent.conferenceData
+      }
     });
 
   } catch (error: any) {
@@ -203,6 +230,8 @@ export async function GET(req: NextRequest) {
         title: event.title,
         description: event.description,
         location: event.location,
+        meetLink: event.meetLink,
+        conferenceData: event.conferenceData,
         startTime: event.startTime,
         endTime: event.endTime,
         isAllDay: event.isAllDay,

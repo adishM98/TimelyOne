@@ -125,6 +125,8 @@ export function useCalendar() {
           endTime: new Date(evt.endTime),
           isAllDay: evt.isAllDay,
           location: evt.location,
+          meetLink: evt.meetLink,
+          conferenceData: evt.conferenceData,
           attendees: evt.attendees || [],
           color: evt.calendar.color
         }))
@@ -181,7 +183,8 @@ export function useCalendar() {
           endTime: event.endTime.toISOString(),
           isAllDay: event.isAllDay,
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          attendees: event.attendees?.map(a => a.email || a) || []
+          attendees: event.attendees?.map(a => a.email || a) || [],
+          addGoogleMeet: event.addGoogleMeet || false
         })
       })
 
@@ -198,6 +201,8 @@ export function useCalendar() {
           endTime: new Date(data.event.endTime),
           isAllDay: data.event.isAllDay,
           location: data.event.location,
+          meetLink: data.event.meetLink,
+          conferenceData: data.event.conferenceData,
           attendees: data.event.attendees || [],
           color: event.color
         }
