@@ -24,6 +24,7 @@ export function CalendarLayout() {
     selectedEvent,
     isEventModalOpen,
     formattedDateRange,
+    userId,
     goToNext,
     goToPrev,
     goToToday,
@@ -39,6 +40,13 @@ export function CalendarLayout() {
   const [clickedDate, setClickedDate] = useState<Date | undefined>()
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)
   const [enableDragDrop, setEnableDragDrop] = useState(true)
+  const [isSyncing, setIsSyncing] = useState(false)
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('calendar-sidebar-collapsed') === 'true'
+    }
+    return false
+  })
 
   const handleNewMeeting = () => {
     setClickedDate(undefined)
@@ -78,14 +86,40 @@ export function CalendarLayout() {
     router.push('/connections')
   }
 
-  const handleRefreshCalendars = () => {
-    // TODO: Implement calendar sync
-    console.log("Refresh calendars clicked")
+  const toggleSidebarCollapse = () => {
+    setIsSidebarCollapsed(prev => {
+      const newValue = !prev
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('calendar-sidebar-collapsed', String(newValue))
+      }
+      return newValue
+    })
   }
 
-  const handleSettings = () => {
-    // TODO: Open settings modal
-    console.log("Settings clicked")
+  const handleRefreshCalendars = async () => {
+    if (!userId || isSyncing) return
+
+    try {
+      setIsSyncing(true)
+      const res = await fetch('/api/calendar/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, forceFullSync: false })
+      })
+
+      const data = await res.json()
+
+      if (data.success) {
+        // Events will be automatically refreshed by useCalendar hook
+        console.log(`Synced ${data.totalCreated} new events, ${data.totalUpdated} updated`)
+      } else {
+        console.error('Sync failed:', data.error)
+      }
+    } catch (error) {
+      console.error('Sync error:', error)
+    } finally {
+      setIsSyncing(false)
+    }
   }
 
   const handleEventDrop = (eventId: string, newStartTime: Date) => {
@@ -128,7 +162,9 @@ export function CalendarLayout() {
               onToggleCalendar={toggleCalendarVisibility}
               onAddCalendar={handleAddCalendar}
               onRefreshCalendars={handleRefreshCalendars}
-              onSettings={handleSettings}
+              isCollapsed={isSidebarCollapsed}
+              onToggleCollapse={toggleSidebarCollapse}
+              isSyncing={isSyncing}
             />
           )}
 

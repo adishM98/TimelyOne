@@ -158,12 +158,8 @@ export function useCalendar() {
   // View switching
   const changeView = useCallback((newView: CalendarView) => {
     setView(newView)
-    // Adjust current date to start of period for the new view
-    if (newView === "week") {
-      setCurrentDate(prev => startOfWeek(prev))
-    } else if (newView === "month") {
-      setCurrentDate(prev => startOfMonth(prev))
-    }
+    // Date range calculation is handled by the dateRange useMemo
+    // No need to adjust currentDate here
   }, [])
 
   // Event operations

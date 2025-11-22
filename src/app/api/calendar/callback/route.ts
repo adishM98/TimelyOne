@@ -50,20 +50,23 @@ export async function GET(req: NextRequest) {
       }
     );
 
-    // Check for Microsoft Teams - only include ACTIVE accounts
-    const teamsAccount = connectedAccounts.items?.find(
+    // Check for Outlook/Microsoft - only include ACTIVE accounts
+    const outlookAccount = connectedAccounts.items?.find(
       (acc: any) =>
         acc.status === 'ACTIVE' &&
-        (acc.toolkit?.slug === 'microsoftteams' ||
+        (acc.toolkit?.slug === 'outlook' ||
+         acc.toolkit?.slug === 'microsoftteams' ||
+         acc.appName === 'outlook' ||
+         acc.appName === 'OUTLOOK' ||
          acc.appName === 'microsoftteams' ||
          acc.appName === 'MICROSOFT_TEAMS')
     );
 
     console.log('Google account found:', !!googleAccount);
-    console.log('Teams account found:', !!teamsAccount);
+    console.log('Outlook/Microsoft account found:', !!outlookAccount);
 
-    if (!googleAccount && !teamsAccount) {
-      console.log('ERROR: No Google or Teams account found in Composio response');
+    if (!googleAccount && !outlookAccount) {
+      console.log('ERROR: No Google or Outlook account found in Composio response');
       return NextResponse.redirect(
         new URL('/connections?error=connection_failed', req.url)
       );
@@ -137,9 +140,9 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // Save Microsoft Teams connection if found
-    if (teamsAccount) {
-      console.log('Saving Microsoft Teams account:', teamsAccount.id);
+    // Save Outlook/Microsoft connection if found
+    if (outlookAccount) {
+      console.log('Saving Outlook/Microsoft account:', outlookAccount.id);
 
       // Check if this specific connection already exists
       const existingConnection = await prisma.composioConnection.findUnique({
@@ -147,7 +150,7 @@ export async function GET(req: NextRequest) {
           userId_provider_connectionId: {
             userId,
             provider: 'microsoft',
-            connectionId: teamsAccount.id
+            connectionId: outlookAccount.id
           }
         }
       });
@@ -155,7 +158,7 @@ export async function GET(req: NextRequest) {
       // Try to get email from Microsoft Graph API
       let userEmail: string | null = null;
       try {
-        const accountInfo: any = await composio.connectedAccounts.get(teamsAccount.id);
+        const accountInfo: any = await composio.connectedAccounts.get(outlookAccount.id);
         let accessToken = accountInfo.data?.access_token || accountInfo.params?.access_token;
         
         if (!accessToken || accessToken === 'REDACTED') {
@@ -183,7 +186,7 @@ export async function GET(req: NextRequest) {
           }
         }
       } catch (emailError) {
-        console.error('Error fetching Teams account email:', emailError);
+        console.error('Error fetching Outlook account email:', emailError);
       }
 
       if (!existingConnection) {
@@ -192,7 +195,7 @@ export async function GET(req: NextRequest) {
           data: {
             userId,
             entityId: userId,
-            connectionId: teamsAccount.id,
+            connectionId: outlookAccount.id,
             provider: 'microsoft',
             email: userEmail || 'Loading...', // Use placeholder if no email
             status: 'ACTIVE',
@@ -213,12 +216,36 @@ export async function GET(req: NextRequest) {
         });
       }
 
-      // For Microsoft Teams, sync meetings directly (no calendar discovery needed)
-      fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/calendar/sync`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, provider: 'microsoft' })
-      }).catch(err => console.error('Background sync error:', err));
+      // For Outlook/Microsoft, trigger calendar discovery to get calendars
+      console.log('Triggering Outlook calendar discovery...');
+      try {
+        const savedConnection = await prisma.composioConnection.findUnique({
+          where: {
+            userId_provider_connectionId: {
+              userId,
+              provider: 'microsoft',
+              connectionId: outlookAccount.id
+            }
+          }
+        });
+
+        if (savedConnection) {
+          const discoverResponse = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/calendar/discover`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId, provider: 'microsoft', connectionId: savedConnection.id })
+          });
+
+          if (discoverResponse.ok) {
+            const discoverData = await discoverResponse.json();
+            console.log('Outlook discovery completed, calendars found:', discoverData.calendarsFound);
+          } else {
+            console.error('Outlook discovery failed:', discoverResponse.status);
+          }
+        }
+      } catch (err) {
+        console.error('Outlook discovery error:', err);
+      }
     }
 
     console.log('=== CALLBACK HANDLER COMPLETED SUCCESSFULLY ===');

@@ -7,7 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
-import { Plus, RefreshCw, Settings, ChevronDown, ChevronRight } from "lucide-react"
+import { Plus, RefreshCw, ChevronDown, ChevronRight, Loader2, ChevronLeft } from "lucide-react"
 import type { ConnectedCalendar } from "@/types/calendar"
 
 interface CalendarSidebarProps {
@@ -15,7 +15,9 @@ interface CalendarSidebarProps {
   onToggleCalendar: (calendarId: string) => void
   onAddCalendar: () => void
   onRefreshCalendars: () => void
-  onSettings: () => void
+  isCollapsed: boolean
+  onToggleCollapse: () => void
+  isSyncing: boolean
 }
 
 export function CalendarSidebar({
@@ -23,16 +25,25 @@ export function CalendarSidebar({
   onToggleCalendar,
   onAddCalendar,
   onRefreshCalendars,
-  onSettings,
+  isCollapsed,
+  onToggleCollapse,
+  isSyncing,
 }: CalendarSidebarProps) {
   // Track which accounts are collapsed/expanded
   const [collapsedAccounts, setCollapsedAccounts] = useState<Set<string>>(new Set())
+
+  // Filter to only show calendars that are selected for syncing
+  // (isVisible maps to isSelected in the database)
+  const syncingCalendars = useMemo(() =>
+    connectedCalendars.filter(cal => cal.isVisible),
+    [connectedCalendars]
+  )
 
   // Group calendars by connection (account)
   const accountGroups = useMemo(() => {
     const groups = new Map<string, ConnectedCalendar[]>()
 
-    connectedCalendars.forEach(cal => {
+    syncingCalendars.forEach(cal => {
       const key = cal.connectionId
       if (!groups.has(key)) {
         groups.set(key, [])
@@ -107,24 +118,78 @@ export function CalendarSidebar({
     )
   }
 
-  return (
-    <div className="w-64 border-r bg-background flex flex-col h-full">
-      {/* Sidebar header */}
-      <div className="p-4 border-b">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="font-semibold text-lg">Calendars</h2>
+  // Collapsed sidebar UI
+  if (isCollapsed) {
+    return (
+      <div className="w-20 border-r bg-background flex flex-col h-full items-center py-4 gap-4 transition-all duration-300">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onToggleCollapse}
+          className="h-8 w-8"
+          title="Expand sidebar"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </Button>
+
+        <Separator />
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onAddCalendar}
+          className="h-8 w-8"
+          title="Add Calendar"
+        >
+          <Plus className="h-4 w-4" />
+        </Button>
+
+        {syncingCalendars.length > 0 && (
           <Button
             variant="ghost"
             size="icon"
-            onClick={onSettings}
+            onClick={onRefreshCalendars}
             className="h-8 w-8"
+            title="Refresh All"
+            disabled={isSyncing}
           >
-            <Settings className="h-4 w-4" />
+            {isSyncing ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="h-4 w-4" />
+            )}
           </Button>
+        )}
+
+        <div className="flex-1" />
+
+        <div className="text-xs text-muted-foreground text-center font-medium">
+          {syncingCalendars.length}
+        </div>
+      </div>
+    )
+  }
+
+  // Expanded sidebar UI
+  return (
+    <div className="w-80 border-r bg-background flex flex-col h-full transition-all duration-300">
+      {/* Sidebar header */}
+      <div className="p-4 border-b">
+        <div className="flex items-center gap-2 mb-4">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onToggleCollapse}
+            className="h-8 w-8"
+            title="Collapse sidebar"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <h2 className="font-semibold text-lg">Calendars</h2>
         </div>
 
         <div className="space-y-2">
-          {connectedCalendars.length === 0 && (
+          {syncingCalendars.length === 0 && (
             <Button
               onClick={onAddCalendar}
               className="w-full"
@@ -135,15 +200,25 @@ export function CalendarSidebar({
             </Button>
           )}
 
-          {connectedCalendars.length > 0 && (
+          {syncingCalendars.length > 0 && (
             <Button
               onClick={onRefreshCalendars}
               variant="outline"
               className="w-full"
               size="sm"
+              disabled={isSyncing}
             >
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Refresh All
+              {isSyncing ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Refreshing...
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Refresh All
+                </>
+              )}
             </Button>
           )}
         </div>
@@ -152,10 +227,10 @@ export function CalendarSidebar({
       {/* Connected calendars list */}
       <ScrollArea className="flex-1">
         <div className="p-4 space-y-4">
-          {connectedCalendars.length === 0 ? (
+          {syncingCalendars.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground text-sm">
-              <p>No calendars connected</p>
-              <p className="mt-2">Click "Add Calendar" to get started</p>
+              <p>No calendars syncing</p>
+              <p className="mt-2">Enable calendars in Connections page</p>
             </div>
           ) : (
             accountGroups.map((group) => {
@@ -183,7 +258,7 @@ export function CalendarSidebar({
                     {getProviderIcon(group.provider)}
 
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium truncate">
+                      <div className="text-sm font-medium truncate" title={group.connectionEmail}>
                         {group.connectionEmail}
                       </div>
                       <div className="text-xs text-muted-foreground">
@@ -214,7 +289,7 @@ export function CalendarSidebar({
                                 style={{ backgroundColor: calendar.color }}
                               />
                               <div className="flex-1 min-w-0">
-                                <div className="font-medium text-sm truncate">
+                                <div className="font-medium text-sm truncate" title={calendar.name}>
                                   {calendar.name}
                                 </div>
                                 {calendar.eventCount !== undefined && (
@@ -235,7 +310,7 @@ export function CalendarSidebar({
                           <div className="flex items-center justify-between">
                             {getStatusBadge(calendar)}
                             {calendar.lastSyncAt && (
-                              <div className="text-xs text-muted-foreground">
+                              <div className="text-xs text-muted-foreground flex-shrink-0">
                                 {format(calendar.lastSyncAt, "h:mm a")}
                               </div>
                             )}
@@ -254,8 +329,7 @@ export function CalendarSidebar({
       {/* Sidebar footer */}
       <div className="p-4 border-t">
         <div className="text-xs text-muted-foreground text-center">
-          {connectedCalendars.filter(c => c.isVisible).length} of{" "}
-          {connectedCalendars.length} calendars visible
+          {syncingCalendars.length} calendar{syncingCalendars.length !== 1 ? 's' : ''} syncing
         </div>
       </div>
     </div>

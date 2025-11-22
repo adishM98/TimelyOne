@@ -3,6 +3,18 @@ import { composio } from '@/lib/composio-client';
 import { prisma } from '@/lib/prisma';
 
 /**
+ * Helper function to format date without timezone conversion
+ * Prevents dates from shifting when converted to UTC
+ */
+function formatDateOnly(dateInput: string | Date): string {
+  const d = new Date(dateInput);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
  * Create a new calendar event
  */
 export async function POST(req: NextRequest) {
@@ -67,10 +79,10 @@ export async function POST(req: NextRequest) {
       description,
       location,
       start: isAllDay
-        ? { date: new Date(startTime).toISOString().split('T')[0] }
+        ? { date: formatDateOnly(startTime) }
         : { dateTime: new Date(startTime).toISOString(), timeZone: timezone || 'UTC' },
       end: isAllDay
-        ? { date: new Date(endTime).toISOString().split('T')[0] }
+        ? { date: formatDateOnly(endTime) }
         : { dateTime: new Date(endTime).toISOString(), timeZone: timezone || 'UTC' }
     };
 

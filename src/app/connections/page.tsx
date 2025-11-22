@@ -5,6 +5,7 @@ import { Navigation } from "@/components/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Switch } from "@/components/ui/switch"
 import { CalendarIcon, Loader2, CheckCircle2, XCircle, RefreshCw, Trash2 } from "lucide-react"
 
 interface Connection {
@@ -187,6 +188,28 @@ export default function ConnectionsPage() {
     }
   }
 
+  async function handleToggleCalendar(calendarId: string, currentlySelected: boolean) {
+    try {
+      const res = await fetch(`/api/calendar/calendars/${calendarId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isSelected: !currentlySelected })
+      })
+
+      const data = await res.json()
+
+      if (data.success) {
+        // Refresh connections to show updated state
+        fetchConnections()
+      } else {
+        alert(data.error || 'Failed to update calendar')
+      }
+    } catch (error) {
+      console.error('Toggle calendar error:', error)
+      alert('Failed to update calendar selection')
+    }
+  }
+
   const googleConnections = connections.filter(c => c.provider === 'google')
   const microsoftConnections = connections.filter(c => c.provider === 'microsoft')
 
@@ -197,7 +220,7 @@ export default function ConnectionsPage() {
         <div className="mb-6">
           <h1 className="text-3xl font-bold">Calendar Connections</h1>
           <p className="text-muted-foreground mt-2">
-            Connect multiple calendar accounts from Google and Microsoft Teams
+            Connect multiple calendar accounts from Google and Outlook
           </p>
         </div>
 
@@ -242,7 +265,7 @@ export default function ConnectionsPage() {
                 ) : (
                   <>
                     <CalendarIcon className="h-5 w-5 mr-2" />
-                    Add Microsoft Teams
+                    Add Outlook
                   </>
                 )}
               </Button>
@@ -377,9 +400,15 @@ export default function ConnectionsPage() {
                                       </p>
                                     </div>
                                   </div>
-                                  {cal.isSelected && (
-                                    <Badge variant="outline" className="text-xs">Syncing</Badge>
-                                  )}
+                                  <div className="flex items-center gap-2">
+                                    <Switch
+                                      checked={cal.isSelected}
+                                      onCheckedChange={() => handleToggleCalendar(cal.id, cal.isSelected)}
+                                    />
+                                    <span className="text-xs text-muted-foreground">
+                                      {cal.isSelected ? 'Syncing' : 'Paused'}
+                                    </span>
+                                  </div>
                                 </div>
                               ))}
                             </div>

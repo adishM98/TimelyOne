@@ -1,6 +1,6 @@
 # All-in-One Calendar
 
-A **self-hosted, single-user** calendar platform that connects Google Calendar and Microsoft Teams Calendar into a unified interface.
+A **self-hosted, single-user** calendar platform that connects Google Calendar and Outlook Calendar into a unified interface.
 
 > Privacy-focused personal calendar hub designed for individual use. No SaaS, no subscriptions, just your data on your server.
 
@@ -8,7 +8,7 @@ A **self-hosted, single-user** calendar platform that connects Google Calendar a
 
 - **🔐 Self-Hosted**: Full control over your data - deploy on your own server
 - **👤 Single-User**: Optimized for personal use, not multi-tenant bloat
-- **📅 Multi-Calendar Integration**: Connect Google Calendar and Microsoft Teams
+- **📅 Multi-Calendar Integration**: Connect Google Calendar and Outlook
 - **🎯 Unified View**: See all events from all calendars in one clean interface
 - **✏️ Meeting Management**: Create, edit, and delete meetings across platforms
 - **⚠️ Smart Conflict Detection**: Automatic scheduling conflict warnings
@@ -189,7 +189,7 @@ Quick options:
 
 ### Phase 2: OAuth & Calendar Integration (In Progress)
 - [ ] Google Calendar OAuth implementation
-- [ ] Microsoft Teams Calendar OAuth implementation
+- [ ] Outlook Calendar OAuth implementation
 - [ ] Event fetching and caching
 - [ ] Real-time sync operations
 

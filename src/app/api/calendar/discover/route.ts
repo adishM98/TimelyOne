@@ -137,15 +137,6 @@ export async function POST(req: NextRequest) {
       console.log('Updated connection with email:', userEmail);
     }
 
-    // Update connection with discovered email
-    if (userEmail && connection.id) {
-      await prisma.composioConnection.update({
-        where: { id: connection.id },
-        data: { email: userEmail }
-      });
-      console.log('Updated connection with email:', userEmail);
-    }
-
     // Store calendars in database
     const created = [];
     for (const cal of calendars) {
