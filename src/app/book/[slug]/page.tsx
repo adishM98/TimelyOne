@@ -15,6 +15,7 @@ import { CalendarDays, Clock, User, Mail, MessageSquare, Check, Loader2 } from "
 import { format } from "date-fns"
 import { formatInTimeZone, toZonedTime } from "date-fns-tz"
 import { toast } from "sonner"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 // Common timezone abbreviations mapping
 const TIMEZONE_ABBR_MAP: Record<string, string> = {
@@ -225,13 +226,23 @@ export default function PublicBookingPage({ params }: BookingPageProps) {
 
   if (bookingConfirmed) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4 relative">
+        {/* Theme Toggle - Fixed Top Right */}
+        <div className="fixed top-4 right-4 z-50">
+          <ThemeToggle />
+        </div>
+
         <Card className="max-w-lg w-full rounded-xl shadow-lg">
           <CardHeader className="pb-4">
+            {/* Success Illustration */}
             <div className="flex items-center justify-center mb-6">
-              <div className="h-20 w-20 rounded-full bg-green-500/10 flex items-center justify-center ring-8 ring-green-500/10">
-                <Check className="h-10 w-10 text-green-600 stroke-[3]" />
-              </div>
+              <Image
+                src="/illustrations/booking-success.svg"
+                alt="Booking Confirmed"
+                width={200}
+                height={200}
+                className="w-48 h-48"
+              />
             </div>
             <CardTitle className="text-center text-2xl font-bold">Booking Confirmed!</CardTitle>
             <CardDescription className="text-center text-base">
@@ -318,8 +329,13 @@ export default function PublicBookingPage({ params }: BookingPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-background py-8 px-4">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen bg-background py-8 px-4 relative">
+      {/* Theme Toggle - Fixed Top Right */}
+      <div className="fixed top-4 right-4 z-50">
+        <ThemeToggle />
+      </div>
+
+      <div className="max-w-4xl mx-auto relative z-10">
         {/* Host Profile Header */}
         <div className="mb-6">
           <div className="flex items-start gap-4 mb-4">

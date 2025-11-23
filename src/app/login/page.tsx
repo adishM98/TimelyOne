@@ -98,6 +98,18 @@ export default function LoginPage() {
             <h1 className="text-3xl font-bold">TimelyOne</h1>
           </div>
 
+          {/* Hero Illustration */}
+          <div className="my-12 flex justify-center">
+            <Image
+              src="/illustrations/login-hero.svg"
+              alt="Unified Calendar Management"
+              width={400}
+              height={300}
+              className="w-full max-w-md opacity-90"
+              priority
+            />
+          </div>
+
           <div className="space-y-6 mt-16">
             <div className="flex items-start gap-4">
               <div className="p-2 bg-primary/10 rounded-lg mt-1">

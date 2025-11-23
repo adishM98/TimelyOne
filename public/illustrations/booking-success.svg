@@ -1,0 +1,55 @@
+<svg width="300" height="300" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Central checkmark circle -->
+  <circle cx="150" cy="150" r="70" fill="white" stroke="#000000" stroke-width="4"/>
+  <circle cx="150" cy="150" r="60" fill="#000000"/>
+
+  <!-- Checkmark -->
+  <path d="M 125 150 L 142 167 L 175 130" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- Confetti particles - scattered around the checkmark -->
+  <!-- Top confetti -->
+  <rect x="145" y="40" width="10" height="10" fill="#000000" opacity="0.6" transform="rotate(15 150 45)"/>
+  <circle cx="185" cy="55" r="5" fill="#000000" opacity="0.5"/>
+  <rect x="110" y="50" width="8" height="8" fill="#000000" opacity="0.7" transform="rotate(-20 114 54)"/>
+  <circle cx="200" cy="80" r="4" fill="#000000" opacity="0.4"/>
+
+  <!-- Right confetti -->
+  <rect x="235" y="140" width="12" height="4" fill="#000000" opacity="0.6" transform="rotate(45 241 142)"/>
+  <circle cx="255" cy="160" r="6" fill="#000000" opacity="0.5"/>
+  <rect x="240" y="180" width="8" height="8" fill="#000000" opacity="0.7" transform="rotate(-30 244 184)"/>
+  <circle cx="260" cy="120" r="5" fill="#000000" opacity="0.4"/>
+
+  <!-- Bottom confetti -->
+  <rect x="145" y="250" width="10" height="10" fill="#000000" opacity="0.6" transform="rotate(25 150 255)"/>
+  <circle cx="115" cy="245" r="5" fill="#000000" opacity="0.5"/>
+  <rect x="180" y="240" width="8" height="8" fill="#000000" opacity="0.7" transform="rotate(-15 184 244)"/>
+  <circle cx="100" cy="260" r="4" fill="#000000" opacity="0.4"/>
+
+  <!-- Left confetti -->
+  <rect x="35" y="140" width="12" height="4" fill="#000000" opacity="0.6" transform="rotate(-45 41 142)"/>
+  <circle cx="45" cy="160" r="6" fill="#000000" opacity="0.5"/>
+  <rect x="50" y="120" width="8" height="8" fill="#000000" opacity="0.7" transform="rotate(30 54 124)"/>
+  <circle cx="40" cy="180" r="5" fill="#000000" opacity="0.4"/>
+
+  <!-- Additional scattered small confetti -->
+  <circle cx="90" cy="80" r="3" fill="#000000" opacity="0.3"/>
+  <circle cx="210" cy="210" r="3" fill="#000000" opacity="0.3"/>
+  <rect x="75" y="210" width="6" height="6" fill="#000000" opacity="0.4" transform="rotate(40 78 213)"/>
+  <rect x="215" cy="95" width="6" height="6" fill="#000000" opacity="0.4" transform="rotate(-35 218 98)"/>
+
+  <!-- Celebration streamers -->
+  <path d="M 80 80 Q 90 70 100 75" stroke="#000000" stroke-width="2" opacity="0.3" fill="none" stroke-linecap="round"/>
+  <path d="M 220 80 Q 210 70 200 75" stroke="#000000" stroke-width="2" opacity="0.3" fill="none" stroke-linecap="round"/>
+  <path d="M 80 220 Q 90 230 100 225" stroke="#000000" stroke-width="2" opacity="0.3" fill="none" stroke-linecap="round"/>
+  <path d="M 220 220 Q 210 230 200 225" stroke="#000000" stroke-width="2" opacity="0.3" fill="none" stroke-linecap="round"/>
+
+  <!-- Outer decorative circles -->
+  <circle cx="150" cy="150" r="100" stroke="#000000" stroke-width="1" opacity="0.1" fill="none"/>
+  <circle cx="150" cy="150" r="115" stroke="#000000" stroke-width="1" opacity="0.05" fill="none"/>
+
+  <!-- Subtle rays emanating from center -->
+  <line x1="150" y1="30" x2="150" y2="50" stroke="#000000" stroke-width="2" opacity="0.15" stroke-linecap="round"/>
+  <line x1="150" y1="250" x2="150" y2="270" stroke="#000000" stroke-width="2" opacity="0.15" stroke-linecap="round"/>
+  <line x1="30" y1="150" x2="50" y2="150" stroke="#000000" stroke-width="2" opacity="0.15" stroke-linecap="round"/>
+  <line x1="250" y1="150" x2="270" y2="150" stroke="#000000" stroke-width="2" opacity="0.15" stroke-linecap="round"/>
+</svg>

@@ -20,6 +20,18 @@ export default function SetupPage() {
             </p>
           </div>
 
+          {/* Hero Illustration */}
+          <div className="my-8 flex justify-center">
+            <Image
+              src="/illustrations/setup-hero.svg"
+              alt="TimelyOne Features"
+              width={450}
+              height={350}
+              className="w-full max-w-lg opacity-90"
+              priority
+            />
+          </div>
+
           {/* Features List */}
           <div className="space-y-4">
             <div className="flex items-start gap-3">
