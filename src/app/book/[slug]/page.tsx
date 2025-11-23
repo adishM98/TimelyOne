@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, use } from "react"
+import Image from "next/image"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -306,8 +307,8 @@ export default function PublicBookingPage({ params }: BookingPageProps) {
 
             {/* Footer */}
             <div className="pt-4 text-center">
-              <p className="text-xs text-muted-foreground">
-                Powered by <span className="font-medium">TimelyOne</span>
+              <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
+                Powered by <Image src="/logo-icon.svg" alt="TimelyOne" width={16} height={16} className="inline-block h-4 w-4" /> <span className="font-medium">TimelyOne</span>
               </p>
             </div>
           </CardContent>
@@ -548,8 +549,8 @@ export default function PublicBookingPage({ params }: BookingPageProps) {
 
         {/* Footer */}
         <div className="mt-12 text-center">
-          <p className="text-xs text-muted-foreground">
-            Powered by <span className="font-medium">TimelyOne</span>
+          <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
+            Powered by <Image src="/logo-icon.svg" alt="TimelyOne" width={16} height={16} className="inline-block h-4 w-4" /> <span className="font-medium">TimelyOne</span>
           </p>
         </div>
       </div>

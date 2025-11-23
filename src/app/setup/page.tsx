@@ -1,6 +1,7 @@
+import Image from "next/image"
 import { SetupForm } from "@/components/setup-form"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Calendar, CheckCircle, Shield, Zap, Lock } from "lucide-react"
+import { CheckCircle, Shield, Zap, Lock } from "lucide-react"
 
 export default function SetupPage() {
   return (
@@ -11,9 +12,7 @@ export default function SetupPage() {
           {/* Logo & Tagline */}
           <div className="mb-12">
             <div className="flex items-center gap-3 mb-4">
-              <div className="h-12 w-12 rounded-xl bg-primary flex items-center justify-center">
-                <Calendar className="h-6 w-6 text-primary-foreground" />
-              </div>
+              <Image src="/logo-icon.svg" alt="TimelyOne" width={48} height={48} className="h-12 w-12" />
               <h1 className="text-4xl font-bold">TimelyOne</h1>
             </div>
             <p className="text-xl text-muted-foreground">
@@ -80,9 +79,7 @@ export default function SetupPage() {
           {/* Mobile Brand Header */}
           <div className="lg:hidden text-center mb-8">
             <div className="flex items-center justify-center gap-2 mb-2">
-              <div className="h-10 w-10 rounded-lg bg-primary flex items-center justify-center">
-                <Calendar className="h-5 w-5 text-primary-foreground" />
-              </div>
+              <Image src="/logo-icon.svg" alt="TimelyOne" width={40} height={40} className="h-10 w-10" />
               <h1 className="text-2xl font-bold">TimelyOne</h1>
             </div>
             <p className="text-sm text-muted-foreground">Your personal scheduling hub</p>

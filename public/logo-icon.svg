@@ -1,0 +1,16 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Black rounded square background -->
+  <rect width="256" height="256" rx="57.5" fill="#000000"/>
+
+  <!-- White circle background -->
+  <circle cx="128" cy="128" r="90" fill="white"/>
+
+  <!-- Clock outline circle -->
+  <circle cx="128" cy="128" r="70" stroke="#000000" stroke-width="8" fill="none"/>
+
+  <!-- Clock hand - hour (pointing to 10) -->
+  <line x1="128" y1="128" x2="100" y2="90" stroke="#000000" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Clock hand - minute (pointing to 2) -->
+  <line x1="128" y1="128" x2="160" y2="100" stroke="#000000" stroke-width="6" stroke-linecap="round"/>
+</svg>

@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { Calendar, Loader2, Lock, Mail, ArrowRight, CheckCircle } from "lucide-react"
+import Image from "next/image"
+import { Loader2, Lock, Mail, ArrowRight, CheckCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -93,9 +94,7 @@ export default function LoginPage() {
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary/5 via-background to-primary/10 border-r p-12 flex-col justify-between">
         <div>
           <div className="flex items-center gap-3 mb-8">
-            <div className="p-3 bg-primary rounded-2xl">
-              <Calendar className="h-8 w-8 text-primary-foreground" />
-            </div>
+            <Image src="/logo-icon.svg" alt="TimelyOne" width={56} height={56} className="h-14 w-14" />
             <h1 className="text-3xl font-bold">TimelyOne</h1>
           </div>
 
@@ -142,7 +141,7 @@ export default function LoginPage() {
         <div className="w-full max-w-md">
           {/* Mobile Logo */}
           <div className="lg:hidden flex items-center gap-2 mb-8">
-            <Calendar className="h-8 w-8" />
+            <Image src="/logo-icon.svg" alt="TimelyOne" width={32} height={32} className="h-8 w-8" />
             <span className="text-2xl font-bold">TimelyOne</span>
           </div>
 

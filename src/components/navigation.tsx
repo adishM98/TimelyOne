@@ -2,8 +2,9 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
-import { Calendar, Settings, LogOut } from "lucide-react"
+import { Settings, LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ThemeToggle } from "@/components/theme-toggle"
 import {
@@ -67,7 +68,7 @@ export function Navigation({ onNewMeeting }: NavigationProps) {
       <div className="flex h-16 items-center justify-between px-6">
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2">
-            <Calendar className="h-6 w-6" />
+            <Image src="/logo-icon.svg" alt="TimelyOne" width={24} height={24} className="h-6 w-6" />
             <span className="text-xl font-semibold">TimelyOne</span>
           </Link>
           <nav className="hidden md:flex items-center gap-1">
