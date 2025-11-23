@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
 // Paths that don't require authentication check
-const PUBLIC_PATHS = ["/setup", "/login", "/api", "/_next", "/favicon.ico"]
+const PUBLIC_PATHS = ["/setup", "/login", "/book", "/api", "/_next", "/favicon.ico"]
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl

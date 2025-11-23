@@ -11,6 +11,12 @@ export function SetupCheck({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     async function checkAuth() {
       try {
+        // Skip auth check for public booking pages
+        if (pathname.startsWith("/book/")) {
+          setIsChecking(false)
+          return
+        }
+
         // Check if user exists in database
         const setupRes = await fetch("/api/setup")
         const setupData = await setupRes.json()
