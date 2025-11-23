@@ -2,10 +2,16 @@ import Image from "next/image"
 import { SetupForm } from "@/components/setup-form"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { CheckCircle, Shield, Zap, Lock } from "lucide-react"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 export default function SetupPage() {
   return (
-    <div className="min-h-screen grid lg:grid-cols-2">
+    <div className="min-h-screen grid lg:grid-cols-2 relative">
+      {/* Theme Toggle - Fixed Top Right */}
+      <div className="fixed top-4 right-4 z-50">
+        <ThemeToggle />
+      </div>
+
       {/* LEFT: Brand Hero Panel */}
       <div className="hidden lg:flex flex-col justify-center px-12 xl:px-16 bg-gradient-to-br from-primary/5 via-background to-primary/10 border-r">
         <div className="max-w-lg">
