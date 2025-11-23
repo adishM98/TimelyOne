@@ -22,6 +22,7 @@ model User {
   calendarConnections CalendarConnection[]
   composioConnections ComposioConnection[]
   events              Event[]
+  bookingLinks        BookingLink[]
 
   @@map("users")
 }
@@ -107,8 +108,9 @@ model ComposioCalendar {
   createdAt           DateTime @default(now()) @map("created_at")
   updatedAt           DateTime @updatedAt @map("updated_at")
 
-  connection ComposioConnection     @relation(fields: [connectionId], references: [id], onDelete: Cascade)
-  events     ComposioCalendarEvent[]
+  connection   ComposioConnection     @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  events       ComposioCalendarEvent[]
+  bookingLinks BookingLink[]
 
   @@unique([connectionId, providerCalendarId])
   @@map("composio_calendars")
@@ -135,8 +137,69 @@ model ComposioCalendarEvent {
   updatedAt       DateTime @updatedAt @map("updated_at")
 
   calendar ComposioCalendar @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  bookings Booking[]
 
   @@unique([calendarId, providerEventId])
   @@index([calendarId, startTime, endTime])
   @@map("composio_calendar_events")
+}
+
+// Booking Link Models
+model BookingLink {
+  id              String   @id @default(cuid())
+  userId          String   @map("user_id")
+  slug            String   @unique // URL-friendly identifier (e.g., "john-doe")
+  title           String   @default("Book a Meeting")
+  description     String?
+  calendarId      String   @map("calendar_id") // Selected calendar for bookings
+  isActive        Boolean  @default(true) @map("is_active")
+
+  // Meeting duration options (in minutes)
+  durations       Int[]    @default([15, 30, 60])
+  defaultDuration Int      @default(30) @map("default_duration")
+
+  // Availability settings
+  bufferTime      Int      @default(0) @map("buffer_time") // Minutes before/after
+  timezone        String   @default("UTC")
+
+  // Working hours (stored as JSON)
+  workingHours    Json?    @map("working_hours") // { monday: { start: "09:00", end: "17:00" }, ... }
+
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  calendar ComposioCalendar @relation(fields: [calendarId], references: [id])
+  bookings Booking[]
+
+  @@unique([userId])
+  @@index([slug])
+  @@map("booking_links")
+}
+
+model Booking {
+  id            String   @id @default(cuid())
+  bookingLinkId String   @map("booking_link_id")
+  eventId       String?  @map("event_id") // Created ComposioCalendarEvent ID
+
+  // Guest information
+  guestName     String   @map("guest_name")
+  guestEmail    String   @map("guest_email")
+  guestNotes    String?  @map("guest_notes")
+
+  // Meeting details
+  startTime     DateTime @map("start_time")
+  endTime       DateTime @map("end_time")
+  duration      Int      // In minutes
+  status        String   @default("confirmed") // confirmed, cancelled
+
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  bookingLink BookingLink            @relation(fields: [bookingLinkId], references: [id], onDelete: Cascade)
+  event       ComposioCalendarEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([bookingLinkId])
+  @@index([guestEmail])
+  @@map("bookings")
 }
