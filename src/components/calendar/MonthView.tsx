@@ -3,7 +3,7 @@
 import { format, isSameDay, isSameMonth } from "date-fns"
 import { Badge } from "@/components/ui/badge"
 import type { CalendarEvent } from "@/types/calendar"
-import { getMonthWeeks, getEventsForDay, isAllDayEvent } from "@/lib/calendar-utils"
+import { getMonthWeeks, getEventsForDay, isAllDayEvent, CALENDAR_COLORS } from "@/lib/calendar-utils"
 
 interface MonthViewProps {
   currentDate: Date
@@ -85,6 +85,8 @@ export function MonthView({
                     <div className="space-y-1">
                       {visibleEvents.map((event) => {
                         const isAllDay = isAllDayEvent(event)
+                        const colorKey = (event.calendarColor || "blue") as keyof typeof CALENDAR_COLORS
+                        const colors = CALENDAR_COLORS[colorKey] || CALENDAR_COLORS.blue
 
                         return (
                           <div
@@ -100,7 +102,8 @@ export function MonthView({
                               className={`
                                 w-full justify-start text-xs truncate cursor-pointer
                                 ${isAllDay ? "border-l-4 font-semibold" : "border-l-4"}
-                                hover:shadow-sm transition-shadow
+                                ${colors.bg} ${colors.hover}
+                                transition-all
                               `}
                               style={{
                                 borderLeftColor: event.calendarColor || "#3b82f6",
