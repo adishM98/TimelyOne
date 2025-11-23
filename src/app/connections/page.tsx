@@ -52,7 +52,7 @@ export default function ConnectionsPage() {
     fetchConnections()
   }, [])
 
-  async function fetchConnections() {
+  async function fetchConnections(): Promise<Connection[]> {
     try {
       setLoading(true)
 
@@ -73,14 +73,18 @@ export default function ConnectionsPage() {
         if (data.connections) {
           console.log('Setting connections:', data.connections)
           setConnections(data.connections)
+          return data.connections
         } else {
           console.log('No connections found in response')
+          return []
         }
       } else {
         console.log('No user found in setup response')
+        return []
       }
     } catch (error) {
       console.error('Failed to fetch connections:', error)
+      return []
     } finally {
       setLoading(false)
     }
@@ -123,14 +127,28 @@ export default function ConnectionsPage() {
 
     try {
       setRefreshing(true)
+
+      // Store current connections count to detect new connections
+      const previousConnectionsCount = connections.length
+
       const res = await fetch('/api/calendar/callback', {
         method: 'GET'
       })
 
       if (res.ok) {
-        // Refresh the connections list
-        await fetchConnections()
-        toast.success('Connections refreshed successfully!')
+        // Refresh the connections list and get the new connections
+        const newConnections = await fetchConnections()
+
+        // Check if new connections were added
+        const hasNewConnections = newConnections.length > previousConnectionsCount
+
+        if (hasNewConnections) {
+          // Auto-trigger sync for new connections
+          toast.success('New connection detected! Syncing calendars...')
+          await performSync(false)
+        } else {
+          toast.success('Connections refreshed successfully!')
+        }
       } else {
         toast.error('Failed to refresh connections')
       }

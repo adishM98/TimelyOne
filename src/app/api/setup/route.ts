@@ -24,13 +24,18 @@ export async function POST(request: Request) {
       )
     }
 
+    // Hash password if provided
+    let hashedPassword: string | undefined
+    if (password) {
+      hashedPassword = await hashPassword(password)
+    }
+
     // Create the single user
     const user = await prisma.user.create({
       data: {
         name,
         email,
-        // Only store password hash if password is provided
-        // In production, this would use proper password hashing
+        password: hashedPassword,
       },
     })
 

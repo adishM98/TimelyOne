@@ -1,11 +1,21 @@
-// Simple password hashing for now
-// In production, use bcrypt or argon2
-export function hashPassword(password: string): string {
-  // Placeholder - implement proper password hashing
-  return password
+import bcrypt from 'bcryptjs'
+
+/**
+ * Hash a password using bcrypt
+ * @param password - Plain text password
+ * @returns Hashed password
+ */
+export async function hashPassword(password: string): Promise<string> {
+  const saltRounds = 10
+  return await bcrypt.hash(password, saltRounds)
 }
 
-export function verifyPassword(password: string, hash: string): boolean {
-  // Placeholder - implement proper password verification
-  return password === hash
+/**
+ * Verify a password against a hash
+ * @param password - Plain text password
+ * @param hash - Hashed password from database
+ * @returns True if password matches, false otherwise
+ */
+export async function verifyPassword(password: string, hash: string): Promise<boolean> {
+  return await bcrypt.compare(password, hash)
 }

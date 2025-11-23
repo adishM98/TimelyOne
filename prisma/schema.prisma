@@ -16,6 +16,8 @@ model User {
   id        String   @id @default(cuid())
   email     String   @unique
   name      String?
+  password  String?  // Hashed password (optional for reverse proxy auth)
+  timezone  String   @default("UTC") // User's default timezone
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 

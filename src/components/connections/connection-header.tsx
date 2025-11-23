@@ -30,56 +30,60 @@ export function ConnectionHeader({
           </p>
         </div>
 
-        {connectionsCount > 0 && (
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onRefreshConnections}
-              disabled={isRefreshing}
-            >
-              {isRefreshing ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Refreshing...
-                </>
-              ) : (
-                <>
-                  <RefreshCw className="h-4 w-4 mr-2" />
-                  Refresh Connections
-                </>
-              )}
-            </Button>
+        <div className="flex gap-2">
+          {/* Always show refresh button - needed after first OAuth */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onRefreshConnections}
+            disabled={isRefreshing}
+          >
+            {isRefreshing ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Refreshing...
+              </>
+            ) : (
+              <>
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Refresh Connections
+              </>
+            )}
+          </Button>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onSyncAll}
-              disabled={isSyncing}
-            >
-              {isSyncing ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Syncing...
-                </>
-              ) : (
-                <>
-                  <RefreshCw className="h-4 w-4 mr-2" />
-                  Sync All
-                </>
-              )}
-            </Button>
+          {/* Only show sync buttons when connections exist */}
+          {connectionsCount > 0 && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onSyncAll}
+                disabled={isSyncing}
+              >
+                {isSyncing ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Syncing...
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="h-4 w-4 mr-2" />
+                    Sync All
+                  </>
+                )}
+              </Button>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onForceFullSync}
-              disabled={isSyncing}
-            >
-              Force Full Sync
-            </Button>
-          </div>
-        )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onForceFullSync}
+                disabled={isSyncing}
+              >
+                Force Full Sync
+              </Button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   )

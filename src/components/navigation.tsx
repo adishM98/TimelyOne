@@ -1,8 +1,9 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { Calendar, Settings } from "lucide-react"
+import { usePathname, useRouter } from "next/navigation"
+import { Calendar, Settings, LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -10,6 +11,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 
 interface NavigationProps {
@@ -18,6 +30,8 @@ interface NavigationProps {
 
 export function Navigation({ onNewMeeting }: NavigationProps) {
   const pathname = usePathname()
+  const router = useRouter()
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
 
   const navLinks = [
     { href: "/", label: "Calendar" },
@@ -25,7 +39,29 @@ export function Navigation({ onNewMeeting }: NavigationProps) {
     { href: "/booking", label: "Booking Link" },
   ]
 
+  async function handleLogout() {
+    try {
+      const res = await fetch('/api/auth/logout', {
+        method: 'POST'
+      })
+
+      const data = await res.json()
+
+      if (data.success) {
+        toast.success('Logged out successfully')
+        router.push('/login')
+        router.refresh()
+      } else {
+        toast.error(data.error || 'Failed to logout')
+      }
+    } catch (error) {
+      console.error('Logout error:', error)
+      toast.error('Failed to logout')
+    }
+  }
+
   return (
+    <>
     <header className="border-b bg-background sticky top-0 z-50">
       <div className="flex h-16 items-center justify-between px-6">
         <div className="flex items-center gap-6">
@@ -66,12 +102,39 @@ export function Navigation({ onNewMeeting }: NavigationProps) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem>Settings</DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/settings">Settings</Link>
+              </DropdownMenuItem>
               <DropdownMenuItem>About</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setLogoutDialogOpen(true)}>
+                Logout
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
       </div>
     </header>
+
+    {/* Logout Confirmation Dialog */}
+    <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Confirm Logout</AlertDialogTitle>
+          <AlertDialogDescription>
+            Are you sure you want to logout? You'll need to sign in again to access your account.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={handleLogout}
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+          >
+            Logout
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  </>
   )
 }

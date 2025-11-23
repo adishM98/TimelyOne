@@ -58,6 +58,7 @@ export function MonthView({
                     className={`
                       relative border-r last:border-r-0 p-2 cursor-pointer
                       hover:bg-accent/50 transition-colors min-h-[120px]
+                      overflow-hidden
                       ${isToday ? "bg-primary/5" : ""}
                       ${!isCurrentMonth ? "bg-muted/20" : ""}
                     `}
@@ -69,7 +70,7 @@ export function MonthView({
                         className={`
                           text-sm font-medium
                           ${isToday
-                            ? "bg-primary text-primary-foreground w-7 h-7 rounded-full flex items-center justify-center"
+                            ? "bg-primary text-primary-foreground w-7 h-7 rounded-full flex items-center justify-center !shadow-none !outline-none !border-0 !ring-0"
                             : !isCurrentMonth
                               ? "text-muted-foreground"
                               : ""
