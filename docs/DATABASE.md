@@ -8,6 +8,12 @@ This guide covers common database operations for the TimelyOne application.
 # Create database
 npm run db:create
 
+# Create database with custom name
+npm run db:create -- --name my_custom_db
+
+# Force recreate database (drop and recreate)
+npm run db:create:force
+
 # Run migrations (development)
 npm run db:migrate
 
@@ -27,15 +33,116 @@ npm run prisma:generate
 
 ### 1. Create Database
 
+The database creation script supports multiple connection methods and custom database names.
+
+#### Basic Usage
+
 ```bash
 npm run db:create
 ```
 
-This creates a new PostgreSQL database named `all_in_one_calendar`. If the database already exists, it will show a message and continue.
+This creates a PostgreSQL database using your environment configuration. The database name and connection details are determined by your `.env` file.
 
-**Manual alternative:**
+#### Connection Methods
+
+**Method 1: DATABASE_URL (Recommended)**
+
+Set in your `.env` file:
+```env
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/all_in_one_calendar?schema=public"
+```
+
+The script will parse this URL to extract all connection details.
+
+**Method 2: Individual PG_* Variables**
+
+Alternatively, use individual PostgreSQL variables:
+```env
+PG_HOST="localhost"
+PG_PORT="5432"
+PG_USER="postgres"
+PG_PASSWORD="postgres"
+PG_DATABASE="all_in_one_calendar"
+```
+
+**Priority:** CLI arguments > PG_* variables > DATABASE_URL > defaults
+
+#### Advanced Options
+
+**Custom Database Name:**
 ```bash
-createdb all_in_one_calendar
+npm run db:create -- --name my_custom_database
+```
+
+**Force Recreate (Drop and Recreate):**
+```bash
+npm run db:create:force
+```
+
+This will:
+1. Terminate all connections to the database
+2. Drop the existing database
+3. Create a new database with the same name
+
+**⚠️ Warning:** Force recreate will delete all data!
+
+**Verbose Output:**
+```bash
+npm run db:create -- --verbose
+```
+
+Shows detailed connection information and debug output.
+
+#### What Happens
+
+The script will:
+1. Read connection details from `DATABASE_URL` or `PG_*` variables
+2. Connect to PostgreSQL (using the `postgres` database)
+3. Check if the target database exists
+4. Create the database if it doesn't exist
+5. Report success or appropriate error messages
+
+#### Exit Codes
+
+- `0` - Success (database created)
+- `1` - Error (connection failed, permissions, etc.)
+- `2` - Database already exists (not an error)
+
+#### Common Errors
+
+**Connection Refused:**
+```
+Cannot connect to PostgreSQL at 127.0.0.1:5432
+Make sure PostgreSQL is running and accessible.
+```
+
+**Solution:** Start PostgreSQL service
+```bash
+# macOS (Homebrew)
+brew services start postgresql
+
+# Linux (systemd)
+sudo systemctl start postgresql
+
+# Docker
+docker-compose up -d postgres
+```
+
+**Authentication Failed:**
+```
+Authentication failed. Check your username and password.
+```
+
+**Solution:** Verify `PG_USER` and `PG_PASSWORD` or `DATABASE_URL` credentials.
+
+**Permission Denied:**
+```
+Permission denied. User does not have permission to create databases.
+```
+
+**Solution:** Grant create database permission:
+```sql
+ALTER USER postgres CREATEDB;
 ```
 
 ### 2. Run Migrations

@@ -386,7 +386,173 @@ src/
 
 ---
 
-## Contributing
+## Theme System
+
+### Architecture
+
+TimelyOne implements a comprehensive dark/light theme system using `next-themes`:
+
+**Components:**
+- `ThemeProvider` (src/components/theme-provider.tsx): Wraps application in root layout
+- `ThemeToggle` (src/components/theme-toggle.tsx): UI control for theme switching
+- CSS Variables in globals.css: Define colors for both themes
+
+**Configuration:**
+```typescript
+<ThemeProvider
+  attribute="class"           // Uses class-based theme switching
+  defaultTheme="system"       // Respects OS preference by default
+  enableSystem                // Allow system theme detection
+  disableTransitionOnChange   // Prevent flash during theme change
+>
+```
+
+### Color System
+
+**Light Mode**: Uses `bg-{color}-100` backgrounds with darker text
+**Dark Mode**: Uses `dark:bg-{color}-900/40` with lighter text
+
+Calendar event colors adapt automatically:
+
+```typescript
+// From calendar-utils.ts
+export const CALENDAR_COLORS = {
+  blue: {
+    bg: "bg-blue-100 dark:bg-blue-900/40",
+    border: "border-blue-500 dark:border-blue-400",
+    text: "text-blue-700 dark:text-blue-300",
+    hover: "hover:bg-blue-200 dark:hover:bg-blue-800/50",
+  },
+  // ... other colors
+}
+```
+
+**Benefits:**
+- System-aware: Automatically follows OS dark mode preference
+- Persistent: Theme choice saved in localStorage
+- Smooth transitions: No flash of unstyled content
+- Full coverage: All components styled for both themes
+
+---
+
+## Recent Feature Additions (2024-2025)
+
+### Dark Theme Support
+- Complete theme system with light/dark/system modes
+- Adaptive calendar event colors
+- Theme toggle in navigation bar
+- Persistent theme preference
+
+### Enhanced Calendar Views
+- Event colors adapt to theme (light/dark mode)
+- Improved contrast and readability
+- Visual conflict warnings
+- Drag-and-drop event rescheduling
+
+### Booking Link System
+- Personal scheduling pages (`/book/[slug]`)
+- Availability calculation with conflict checking
+- Timezone-aware bookings
+- Google Meet auto-creation
+- Guest information collection
+
+### Authentication Improvements
+- Optional password-based login
+- Bcrypt password hashing
+- Session management with httpOnly cookies
+- Public routes for booking pages
+
+### User Experience
+- Timezone auto-detection
+- Loading states and feedback
+- Error handling and validation
+- Responsive design improvements
+
+---
+
+## Technology Updates
+
+### Updated Stack (Current)
+
+**Frontend:**
+- Next.js **16.0.3** (was 14+) - Latest App Router features
+- React **19.2.0** (was 19) - Concurrent rendering improvements
+- Tailwind CSS **4** - Latest version with new features
+- next-themes **0.4.6** - Theme management system
+
+**Backend:**
+- Prisma **7.0.0** (was 5.x) - Latest ORM version
+- Composio SDK **@composio/core** - Managed OAuth for calendars
+- bcryptjs - Password hashing utility
+
+**UI Components:**
+- shadcn/ui - Based on Radix UI primitives
+- @dnd-kit - Drag and drop functionality
+- lucide-react - Icon library
+- sonner - Toast notifications
+- react-hook-form + zod - Form validation
+
+### Key Integrations
+
+**Composio Platform:**
+- Eliminates need for Google Cloud Console setup
+- Automatic OAuth token management
+- Multi-provider calendar support (Google, Microsoft)
+- Simplified authentication flow
+
+**Calendar Sync:**
+- Incremental sync using sync tokens
+- Only fetches changed events (efficient)
+- Bi-directional synchronization
+- Automatic calendar discovery
+
+---
+
+## Component Architecture Updates
+
+### New Components
+
+**Theme Components:**
+- `components/theme-provider.tsx` - Next-themes integration
+- `components/theme-toggle.tsx` - UI toggle button
+
+**Calendar Components:**
+- `components/calendar/DayView.tsx` - Hourly timeline view
+- `components/calendar/WeekView.tsx` - 7-day grid view
+- `components/calendar/MonthView.tsx` - Traditional month grid
+- `components/calendar/EventCard.tsx` - Event display component
+- `components/calendar/DraggableEventCard.tsx` - Drag-and-drop events
+- `components/calendar/AllDayEventsRow.tsx` - All-day event display
+
+**Connection Management:**
+- `components/connections/account-accordion.tsx` - Calendar accounts UI
+- `components/connections/calendar-list.tsx` - Calendar selection
+- `components/connections/connection-header.tsx` - Header with sync controls
+
+### Service Layer
+
+**Calendar Sync Service** (`lib/services/calendar-sync-service.ts`):
+- Handles incremental event syncing
+- Uses Google sync tokens for efficiency
+- Manages event creation/update/deletion
+- Processes calendar-level sync operations
+
+---
+
+## Best Practices (Updated)
+
+- **Server-first**: Fetch data in Server Components
+- **Type everything**: Use TypeScript strictly with latest version
+- **Error handling**: Always handle database errors gracefully
+- **Logging**: Use console.error for server-side errors
+- **Comments**: Document complex logic, not obvious code
+- **Theme-aware**: Use Tailwind dark: variants for all UI
+- **Performance**: Use React 19 concurrent features wisely
+- **Security**: Never expose OAuth tokens to client
+
+---
+
+## Troubleshooting
 
 When contributing, remember:
 - This is a **single-user** application
