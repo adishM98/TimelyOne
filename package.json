@@ -4,17 +4,19 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
+    "clean": "rm -rf .next",
     "db:create": "createdb all_in_one_calendar || echo 'Database already exists or PostgreSQL not available'",
-    "db:migrate": "prisma migrate dev",
-    "db:migrate:deploy": "prisma migrate deploy",
-    "db:reset": "prisma migrate reset --force",
+    "db:migrate": "prisma migrate dev && prisma generate && npm run clean",
+    "db:migrate:deploy": "prisma migrate deploy && prisma generate",
+    "db:reset": "prisma migrate reset --force && prisma generate && npm run clean",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "db:push": "prisma db push",
-    "prisma:generate": "prisma generate"
+    "db:push": "prisma db push && prisma generate && npm run clean",
+    "prisma:generate": "prisma generate",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@composio/core": "^0.2.4",

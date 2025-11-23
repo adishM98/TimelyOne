@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { Calendar, Loader2, Lock, Mail, ArrowRight } from "lucide-react"
+import { Calendar, Loader2, Lock, Mail, ArrowRight, CheckCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -90,55 +90,49 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex">
       {/* Left Panel - Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 p-12 flex-col justify-between text-white">
+      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary/5 via-background to-primary/10 border-r p-12 flex-col justify-between">
         <div>
           <div className="flex items-center gap-3 mb-8">
-            <div className="p-3 bg-white/10 backdrop-blur-sm rounded-2xl">
-              <Calendar className="h-8 w-8" />
+            <div className="p-3 bg-primary rounded-2xl">
+              <Calendar className="h-8 w-8 text-primary-foreground" />
             </div>
             <h1 className="text-3xl font-bold">TimelyOne</h1>
           </div>
 
           <div className="space-y-6 mt-16">
             <div className="flex items-start gap-4">
-              <div className="p-2 bg-white/10 backdrop-blur-sm rounded-lg mt-1">
-                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
+              <div className="p-2 bg-primary/10 rounded-lg mt-1">
+                <CheckCircle className="h-5 w-5 text-primary" />
               </div>
               <div>
                 <h3 className="font-semibold text-lg">Self-hosted & Privacy-first</h3>
-                <p className="text-blue-100 mt-1">Your calendar data stays on your server. Full control, zero tracking.</p>
+                <p className="text-muted-foreground mt-1">Your calendar data stays on your server. Full control, zero tracking.</p>
               </div>
             </div>
 
             <div className="flex items-start gap-4">
-              <div className="p-2 bg-white/10 backdrop-blur-sm rounded-lg mt-1">
-                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
+              <div className="p-2 bg-primary/10 rounded-lg mt-1">
+                <CheckCircle className="h-5 w-5 text-primary" />
               </div>
               <div>
                 <h3 className="font-semibold text-lg">Google & Outlook Sync</h3>
-                <p className="text-blue-100 mt-1">Connect multiple calendars. Unified view, seamless management.</p>
+                <p className="text-muted-foreground mt-1">Connect multiple calendars. Unified view, seamless management.</p>
               </div>
             </div>
 
             <div className="flex items-start gap-4">
-              <div className="p-2 bg-white/10 backdrop-blur-sm rounded-lg mt-1">
-                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
+              <div className="p-2 bg-primary/10 rounded-lg mt-1">
+                <CheckCircle className="h-5 w-5 text-primary" />
               </div>
               <div>
                 <h3 className="font-semibold text-lg">Personal Booking Links</h3>
-                <p className="text-blue-100 mt-1">Calendly-style scheduling for others to book time with you.</p>
+                <p className="text-muted-foreground mt-1">Calendly-style scheduling for others to book time with you.</p>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="text-sm text-blue-200">
+        <div className="text-sm text-muted-foreground">
           Your personal scheduling hub.
         </div>
       </div>
