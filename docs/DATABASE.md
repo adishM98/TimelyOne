@@ -1,6 +1,6 @@
 # Database Management Guide
 
-This guide covers common database operations for the All-in-One Calendar application.
+This guide covers common database operations for the TimelyOne application.
 
 ## Quick Reference
 
@@ -297,10 +297,10 @@ cat backup.sql | docker-compose exec -T postgres psql -U calendar_user all_in_on
 docker volume ls
 
 # Backup volume
-docker run --rm -v all-in-one-calendar_postgres_data:/data -v $(pwd):/backup alpine tar czf /backup/postgres-backup.tar.gz /data
+docker run --rm -v timelyone_postgres_data:/data -v $(pwd):/backup alpine tar czf /backup/postgres-backup.tar.gz /data
 
 # Restore volume
-docker run --rm -v all-in-one-calendar_postgres_data:/data -v $(pwd):/backup alpine tar xzf /backup/postgres-backup.tar.gz -C /
+docker run --rm -v timelyone_postgres_data:/data -v $(pwd):/backup alpine tar xzf /backup/postgres-backup.tar.gz -C /
 
 # Delete volume (WARNING: deletes all data)
 docker-compose down -v

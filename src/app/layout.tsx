@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "All-in-One Calendar",
+  title: "TimelyOne",
   description: "Unified calendar platform connecting Google Calendar and Microsoft Teams",
 };
 

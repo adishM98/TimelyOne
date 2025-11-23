@@ -31,7 +31,7 @@ export function Navigation({ onNewMeeting }: NavigationProps) {
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2">
             <Calendar className="h-6 w-6" />
-            <span className="text-xl font-semibold">All-in-One Calendar</span>
+            <span className="text-xl font-semibold">TimelyOne</span>
           </Link>
           <nav className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => {

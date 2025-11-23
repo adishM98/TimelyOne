@@ -1,6 +1,6 @@
 # Deployment Guide
 
-This guide covers different methods for self-hosting the All-in-One Calendar application.
+This guide covers different methods for self-hosting the TimelyOne application.
 
 ## Table of Contents
 
@@ -26,7 +26,7 @@ The easiest way to self-host the application is using Docker Compose, which hand
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd all-in-one-calendar
+   cd timelyone
    ```
 
 2. **Create environment file**

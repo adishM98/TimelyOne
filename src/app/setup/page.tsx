@@ -12,7 +12,7 @@ export default function SetupPage() {
               <Calendar className="h-6 w-6 text-primary" />
             </div>
           </div>
-          <CardTitle className="text-2xl">Welcome to All-in-One Calendar</CardTitle>
+          <CardTitle className="text-2xl">Welcome to TimelyOne</CardTitle>
           <CardDescription>
             Let's set up your personal calendar hub. This is a one-time setup for your self-hosted instance.
           </CardDescription>

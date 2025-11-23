@@ -1,4 +1,4 @@
-# All-in-One Calendar
+# TimelyOne
 
 A **self-hosted, single-user** calendar platform that connects Google Calendar and Outlook Calendar into a unified interface.
 
@@ -37,7 +37,7 @@ The fastest way to get started is using Docker Compose:
 ```bash
 # 1. Clone the repository
 git clone <repository-url>
-cd all-in-one-calendar
+cd timelyone
 
 # 2. Configure environment
 cp .env.example .env

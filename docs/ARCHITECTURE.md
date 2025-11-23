@@ -1,6 +1,6 @@
 # Architecture Overview
 
-This document explains the architectural decisions and structure of the All-in-One Calendar application.
+This document explains the architectural decisions and structure of the TimelyOne application.
 
 ## Design Philosophy
 
