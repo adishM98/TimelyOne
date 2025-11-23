@@ -48,6 +48,16 @@ export default function ConnectionsPage() {
   const [pendingDisconnectId, setPendingDisconnectId] = useState<string | null>(null)
   const [forceSyncDialogOpen, setForceSyncDialogOpen] = useState(false)
 
+  // Booking links warning dialog
+  const [bookingLinksDialogOpen, setBookingLinksDialogOpen] = useState(false)
+  const [affectedBookingLinks, setAffectedBookingLinks] = useState<Array<{
+    title: string
+    slug: string
+    isActive: boolean
+    url: string
+  }>>([])
+  const [bookingLinksMessage, setBookingLinksMessage] = useState('')
+
   useEffect(() => {
     fetchConnections()
   }, [])
@@ -166,7 +176,7 @@ export default function ConnectionsPage() {
     setDisconnectDialogOpen(true)
   }
 
-  async function confirmDisconnect() {
+  async function confirmDisconnect(force: boolean = false) {
     if (!pendingDisconnectId) return
 
     try {
@@ -174,7 +184,10 @@ export default function ConnectionsPage() {
       const res = await fetch('/api/calendar/disconnect', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ connectionId: pendingDisconnectId })
+        body: JSON.stringify({
+          connectionId: pendingDisconnectId,
+          force
+        })
       })
 
       const data = await res.json()
@@ -182,6 +195,15 @@ export default function ConnectionsPage() {
       if (data.success) {
         toast.success('Account disconnected successfully')
         fetchConnections()
+        setDisconnectDialogOpen(false)
+        setBookingLinksDialogOpen(false)
+        setPendingDisconnectId(null)
+      } else if (data.requiresConfirmation && !force) {
+        // Show booking links warning
+        setAffectedBookingLinks(data.affectedBookingLinks || [])
+        setBookingLinksMessage(data.message || '')
+        setDisconnectDialogOpen(false)
+        setBookingLinksDialogOpen(true)
       } else {
         toast.error(data.error || 'Failed to disconnect account')
       }
@@ -190,9 +212,18 @@ export default function ConnectionsPage() {
       toast.error('Failed to disconnect account')
     } finally {
       setDisconnecting(null)
-      setDisconnectDialogOpen(false)
-      setPendingDisconnectId(null)
     }
+  }
+
+  function handleForceDisconnect() {
+    confirmDisconnect(true)
+  }
+
+  function cancelDisconnect() {
+    setDisconnectDialogOpen(false)
+    setBookingLinksDialogOpen(false)
+    setPendingDisconnectId(null)
+    setDisconnecting(null)
   }
 
   function handleSync(connectionId?: string, forceFullSync: boolean = false) {
@@ -310,9 +341,57 @@ export default function ConnectionsPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDisconnect} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogCancel onClick={cancelDisconnect}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => confirmDisconnect(false)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
               Disconnect
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Booking Links Warning Dialog */}
+      <AlertDialog open={bookingLinksDialogOpen} onOpenChange={setBookingLinksDialogOpen}>
+        <AlertDialogContent className="max-w-lg">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Booking Links Detected</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-4">
+                <p>{bookingLinksMessage}</p>
+
+                {affectedBookingLinks.length > 0 && (
+                  <div className="border rounded-md p-3 bg-muted/50">
+                    <p className="text-sm font-medium mb-2">Affected booking links:</p>
+                    <ul className="space-y-2">
+                      {affectedBookingLinks.map((link) => (
+                        <li key={link.slug} className="text-sm">
+                          <div className="font-medium">{link.title}</div>
+                          <div className="text-muted-foreground">
+                            {link.url}
+                            {link.isActive ? (
+                              <span className="ml-2 text-green-600">(Active)</span>
+                            ) : (
+                              <span className="ml-2 text-gray-500">(Inactive)</span>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <p className="text-sm font-medium text-destructive">
+                  This action cannot be undone. Do you want to proceed?
+                </p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={cancelDisconnect}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleForceDisconnect}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Yes, Disconnect and Delete Booking Links
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
