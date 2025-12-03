@@ -12,13 +12,13 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
-  // Check for setup completion cookie
-  const setupComplete = request.cookies.get("setup_complete")
+  // Check for session cookie
+  const sessionId = request.cookies.get("session_id")
 
-  // If no cookie, allow through (layout will handle redirect)
+  // If no cookie, allow through (SetupCheck component will handle redirect)
   // This avoids edge runtime database limitations
-  if (!setupComplete) {
-    // Just pass through - the layout will check the database
+  if (!sessionId) {
+    // Just pass through - SetupCheck component will check the database and session
     return NextResponse.next()
   }
 

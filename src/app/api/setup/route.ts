@@ -1,19 +1,10 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { hashPassword } from "@/lib/auth"
+import { createSession, setSessionCookie } from "@/lib/session"
 
 export async function POST(request: Request) {
   try {
-    // Check if setup is already complete
-    const existingUser = await prisma.user.findFirst()
-
-    if (existingUser) {
-      return NextResponse.json(
-        { error: "Setup already complete" },
-        { status: 400 }
-      )
-    }
-
     const body = await request.json()
     const { name, email, password } = body
 
@@ -24,13 +15,25 @@ export async function POST(request: Request) {
       )
     }
 
+    // Check if email already exists
+    const existingUser = await prisma.user.findUnique({
+      where: { email },
+    })
+
+    if (existingUser) {
+      return NextResponse.json(
+        { error: "Email already in use" },
+        { status: 400 }
+      )
+    }
+
     // Hash password if provided
     let hashedPassword: string | undefined
     if (password) {
       hashedPassword = await hashPassword(password)
     }
 
-    // Create the single user
+    // Create new user
     const user = await prisma.user.create({
       data: {
         name,
@@ -39,7 +42,9 @@ export async function POST(request: Request) {
       },
     })
 
-    // Set cookie to indicate setup is complete
+    // Create session for new user
+    const { sessionToken, expiresAt } = await createSession(user.id)
+
     const response = NextResponse.json({
       success: true,
       user: {
@@ -49,12 +54,7 @@ export async function POST(request: Request) {
       },
     })
 
-    response.cookies.set("setup_complete", "true", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 365, // 1 year
-    })
+    await setSessionCookie(sessionToken, expiresAt)
 
     return response
   } catch (error) {
@@ -68,15 +68,11 @@ export async function POST(request: Request) {
 
 export async function GET() {
   try {
-    const user = await prisma.user.findFirst()
+    const userCount = await prisma.user.count()
 
     return NextResponse.json({
-      setupComplete: !!user,
-      user: user ? {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-      } : null
+      setupRequired: userCount === 0,
+      setupComplete: userCount > 0,
     })
   } catch (error) {
     console.error("Setup check error:", error)

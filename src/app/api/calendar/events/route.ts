@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { composio } from '@/lib/composio-client';
 import { prisma } from '@/lib/prisma';
+import { requireAuth, isAuthError } from '@/lib/api-auth';
 
 /**
  * Helper function to format date without timezone conversion
@@ -19,9 +20,12 @@ function formatDateOnly(dateInput: string | Date): string {
  */
 export async function POST(req: NextRequest) {
   try {
+    const userOrError = await requireAuth();
+    if (isAuthError(userOrError)) return userOrError;
+    const user = userOrError;
+
     const body = await req.json();
     const {
-      userId,
       calendarId,
       title,
       description,
@@ -35,9 +39,9 @@ export async function POST(req: NextRequest) {
     } = body;
 
     // Validate required fields
-    if (!userId || !calendarId || !title || !startTime || !endTime) {
+    if (!calendarId || !title || !startTime || !endTime) {
       return NextResponse.json({
-        error: 'Missing required fields: userId, calendarId, title, startTime, endTime'
+        error: 'Missing required fields: calendarId, title, startTime, endTime'
       }, { status: 400 });
     }
 
@@ -53,9 +57,9 @@ export async function POST(req: NextRequest) {
       }, { status: 404 });
     }
 
-    if (calendar.connection.userId !== userId) {
+    if (calendar.connection.userId !== user.id) {
       return NextResponse.json({
-        error: 'Unauthorized'
+        error: 'Unauthorized - Calendar does not belong to you'
       }, { status: 403 });
     }
 
@@ -175,22 +179,19 @@ export async function POST(req: NextRequest) {
  */
 export async function GET(req: NextRequest) {
   try {
+    const userOrError = await requireAuth();
+    if (isAuthError(userOrError)) return userOrError;
+    const user = userOrError;
+
     const { searchParams } = new URL(req.url);
-    const userId = searchParams.get('userId');
     const startDate = searchParams.get('startDate');
     const endDate = searchParams.get('endDate');
-
-    if (!userId) {
-      return NextResponse.json({
-        error: 'userId is required'
-      }, { status: 400 });
-    }
 
     // Build where clause
     const where: any = {
       calendar: {
         connection: {
-          userId
+          userId: user.id
         }
       },
       status: {

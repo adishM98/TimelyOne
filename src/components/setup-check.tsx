@@ -17,18 +17,18 @@ export function SetupCheck({ children }: { children: React.ReactNode }) {
           return
         }
 
-        // Check if user exists in database
+        // Check if setup is required (no users exist)
         const setupRes = await fetch("/api/setup")
         const setupData = await setupRes.json()
-        const userExists = setupData.setupComplete
+        const setupRequired = setupData.setupRequired
 
-        // Check if user is authenticated (server-side check for httpOnly cookie)
+        // Check if user is authenticated
         const authRes = await fetch("/api/auth/check")
         const authData = await authRes.json()
         const isAuthenticated = authData.authenticated
 
-        // Scenario 1: No user exists (first-time setup)
-        if (!userExists) {
+        // Scenario 1: No users exist (first-time setup)
+        if (setupRequired) {
           if (pathname !== "/setup") {
             router.push("/setup")
           }
@@ -36,20 +36,20 @@ export function SetupCheck({ children }: { children: React.ReactNode }) {
           return
         }
 
-        // Scenario 2: User exists but not authenticated
+        // Scenario 2: Users exist but current user not authenticated
         if (!isAuthenticated) {
           // Allow login and setup pages, redirect others to login
           if (pathname !== "/login" && pathname !== "/setup") {
             router.push("/login")
           } else if (pathname === "/setup") {
-            // Setup already complete, go to login
+            // Setup no longer required, go to login
             router.push("/login")
           }
           setIsChecking(false)
           return
         }
 
-        // Scenario 3: User exists and authenticated
+        // Scenario 3: User authenticated
         // Redirect login/setup to home, allow all other pages
         if (pathname === "/login" || pathname === "/setup") {
           router.push("/")

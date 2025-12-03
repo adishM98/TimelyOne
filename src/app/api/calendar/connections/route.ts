@@ -1,20 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireAuth, isAuthError } from '@/lib/api-auth';
 
 export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url);
-    const userId = searchParams.get('userId');
-
-    if (!userId) {
-      return NextResponse.json({
-        error: 'userId is required'
-      }, { status: 400 });
-    }
+    const userOrError = await requireAuth();
+    if (isAuthError(userOrError)) return userOrError;
+    const user = userOrError;
 
     const connections = await prisma.composioConnection.findMany({
       where: {
-        userId
+        userId: user.id
       },
       include: {
         calendars: {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { requireAuth, isAuthError } from "@/lib/api-auth"
 
 /**
  * GET /api/user/profile
@@ -7,28 +8,18 @@ import { prisma } from "@/lib/prisma"
  */
 export async function GET() {
   try {
-    const user = await prisma.user.findFirst({
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        timezone: true,
-        password: true, // To check if password is set
-        createdAt: true,
-      },
-    })
-
-    if (!user) {
-      return NextResponse.json(
-        { error: "User not found" },
-        { status: 404 }
-      )
-    }
+    const userOrError = await requireAuth()
+    if (isAuthError(userOrError)) return userOrError
+    const user = userOrError
 
     return NextResponse.json({
       success: true,
       user: {
-        ...user,
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        timezone: user.timezone,
+        createdAt: user.createdAt,
         hasPassword: !!user.password, // Boolean flag instead of hash
         password: undefined, // Don't send password hash to client
       },
@@ -48,6 +39,10 @@ export async function GET() {
  */
 export async function PATCH(request: Request) {
   try {
+    const userOrError = await requireAuth()
+    if (isAuthError(userOrError)) return userOrError
+    const user = userOrError
+
     const body = await request.json()
     const { name, email, timezone } = body
 
@@ -68,23 +63,13 @@ export async function PATCH(request: Request) {
       )
     }
 
-    // Get current user (single-user mode)
-    const currentUser = await prisma.user.findFirst()
-
-    if (!currentUser) {
-      return NextResponse.json(
-        { error: "User not found" },
-        { status: 404 }
-      )
-    }
-
     // Check if email is being changed to one that's already taken
-    if (email !== currentUser.email) {
+    if (email !== user.email) {
       const existingUser = await prisma.user.findUnique({
         where: { email },
       })
 
-      if (existingUser && existingUser.id !== currentUser.id) {
+      if (existingUser && existingUser.id !== user.id) {
         return NextResponse.json(
           { error: "Email already in use" },
           { status: 400 }
@@ -94,7 +79,7 @@ export async function PATCH(request: Request) {
 
     // Update user
     const updatedUser = await prisma.user.update({
-      where: { id: currentUser.id },
+      where: { id: user.id },
       data: {
         name,
         email,

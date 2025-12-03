@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { verifyPassword } from "@/lib/auth"
+import { createSession, setSessionCookie } from "@/lib/session"
 
 /**
  * POST /api/auth/login
@@ -56,7 +57,9 @@ export async function POST(request: Request) {
     }
     // If no password set (reverse proxy auth), email match is enough
 
-    // Set authentication cookie
+    // Create session
+    const { sessionToken, expiresAt } = await createSession(user.id)
+
     const response = NextResponse.json({
       success: true,
       message: "Logged in successfully",
@@ -67,13 +70,7 @@ export async function POST(request: Request) {
       },
     })
 
-    response.cookies.set("setup_complete", "true", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 30, // 30 days
-      path: "/",
-    })
+    await setSessionCookie(sessionToken, expiresAt)
 
     return response
   } catch (error) {

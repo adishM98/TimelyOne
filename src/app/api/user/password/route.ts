@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { hashPassword } from "@/lib/auth"
+import { requireAuth, isAuthError } from "@/lib/api-auth"
 
 /**
  * POST /api/user/password
@@ -8,18 +9,12 @@ import { hashPassword } from "@/lib/auth"
  */
 export async function POST(request: Request) {
   try {
+    const userOrError = await requireAuth()
+    if (isAuthError(userOrError)) return userOrError
+    const user = userOrError
+
     const body = await request.json()
     const { newPassword, confirmPassword } = body
-
-    // Get current user (single-user mode)
-    const user = await prisma.user.findFirst()
-
-    if (!user) {
-      return NextResponse.json(
-        { error: "User not found" },
-        { status: 404 }
-      )
-    }
 
     // Validation
     if (!newPassword || !confirmPassword) {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireAuth, isAuthError } from '@/lib/api-auth';
 
 /**
  * GET /api/booking-link
@@ -7,16 +8,12 @@ import { prisma } from '@/lib/prisma';
  */
 export async function GET(req: NextRequest) {
   try {
-    // Get user from setup endpoint (single-user app)
-    const userRes = await fetch(`${req.nextUrl.origin}/api/setup`);
-    const userData = await userRes.json();
-
-    if (!userData.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const userOrError = await requireAuth();
+    if (isAuthError(userOrError)) return userOrError;
+    const user = userOrError;
 
     const bookingLink = await prisma.bookingLink.findFirst({
-      where: { userId: userData.user.id },
+      where: { userId: user.id },
       include: {
         calendar: {
           select: {
@@ -52,13 +49,9 @@ export async function GET(req: NextRequest) {
  */
 export async function POST(req: NextRequest) {
   try {
-    // Get user from setup endpoint (single-user app)
-    const userRes = await fetch(`${req.nextUrl.origin}/api/setup`);
-    const userData = await userRes.json();
-
-    if (!userData.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const userOrError = await requireAuth();
+    if (isAuthError(userOrError)) return userOrError;
+    const user = userOrError;
 
     const body = await req.json();
     const {
@@ -79,7 +72,7 @@ export async function POST(req: NextRequest) {
       where: {
         id: calendarId,
         connection: {
-          userId: userData.user.id
+          userId: user.id
         }
       }
     });
@@ -95,7 +88,7 @@ export async function POST(req: NextRequest) {
       where: { slug }
     });
 
-    if (existingSlug && existingSlug.userId !== userData.user.id) {
+    if (existingSlug && existingSlug.userId !== user.id) {
       return NextResponse.json({
         error: 'This booking URL is already taken'
       }, { status: 400 });
@@ -104,7 +97,7 @@ export async function POST(req: NextRequest) {
     // Upsert booking link
     const bookingLink = await prisma.bookingLink.upsert({
       where: {
-        userId: userData.user.id
+        userId: user.id
       },
       update: {
         slug,
@@ -119,7 +112,7 @@ export async function POST(req: NextRequest) {
         isActive
       },
       create: {
-        userId: userData.user.id,
+        userId: user.id,
         slug,
         title: title || 'Book a Meeting',
         description,
